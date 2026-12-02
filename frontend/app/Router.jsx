@@ -1,22 +1,28 @@
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Box, CircularProgress } from "@mui/material";
 import LandingPage from "./pages/LandingPage";
-import ConnectionPage from "./pages/ConnectionPage";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsOfService from "./pages/TermsOfService";
-import CommunityGuidelines from "./pages/CommunityGuidelines";
-import ContactUs from "./pages/ContactUs";
 
-const AppRouter = () => {
-  return (
-    <Router basename="/mesh-talk">
-      {/* <nav>
-        <Link to="/">Home</Link> |<Link to="/about">About</Link> |
-        <Link to="/contact">Contact</Link> |<Link to="/post">Posts</Link> |
-        <Link to="/intrest">Intrest</Link> |
-        <Link to="/video-chat">Video Chat</Link> |
-        <Link to="/media">Media Test</Link> |
-      </nav> */}
+// Only the landing page ships in the main bundle; everything else loads on demand.
+const ConnectionPage = lazy(() => import("./pages/ConnectionPage"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
+const CommunityGuidelines = lazy(() => import("./pages/CommunityGuidelines"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
+// BASE_URL comes from `base` in vite.config.js ("/mesh-talk/" on GitHub Pages).
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
+const Loading = () => (
+  <Box sx={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", bgcolor: "#121212" }}>
+    <CircularProgress sx={{ color: "#E91E63" }} />
+  </Box>
+);
+
+const AppRouter = () => (
+  <Router basename={basename}>
+    <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/connection" element={<ConnectionPage />} />
@@ -24,9 +30,10 @@ const AppRouter = () => {
         <Route path="/terms-of-service" element={<TermsOfService />} />
         <Route path="/community-guidelines" element={<CommunityGuidelines />} />
         <Route path="/contact" element={<ContactUs />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
-    </Router>
-  );
-};
+    </Suspense>
+  </Router>
+);
 
 export default AppRouter;

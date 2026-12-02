@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Button,
@@ -9,18 +9,14 @@ import {
   Typography,
   IconButton,
   Slide,
-  Snackbar,
-  Alert,
   Avatar,
   Paper,
 } from "@mui/material";
 import {
-  GetApp as GetAppIcon,
   IosShare as IosShareIcon,
   AddBox as AddBoxIcon,
   Close as CloseIcon,
   InstallMobile as InstallMobileIcon,
-  CheckCircle as CheckCircleIcon,
   PhoneIphone as PhoneIphoneIcon,
 } from "@mui/icons-material";
 import usePwaInstall from "../hooks/usePwaInstall";
@@ -29,7 +25,6 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
   const {
     isInstallable,
     isInstalled,
-    isIos,
     showIosPrompt,
     setShowIosPrompt,
     installApp,

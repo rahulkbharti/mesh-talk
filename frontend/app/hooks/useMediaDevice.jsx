@@ -1,28 +1,76 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-const useMedia = (config = {}) => {
-  const [stream, setStream] = useState(null);
+const CONSTRAINTS = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+};
+
+/** Maps getUserMedia failures to something we can explain to the user. */
+function classify(error) {
+  switch (error?.name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "denied";
+    case "NotFoundError":
+    case "OverconstrainedError":
+      return "not-found";
+    case "NotReadableError":
+    case "AbortError":
+      return "in-use";
+    default:
+      return "unknown";
+  }
+}
+
+/**
+ * Requests camera + microphone while `enabled` is true and releases them when it
+ * turns false or the component unmounts.
+ *
+ * @returns {{ stream: MediaStream|null, error: null|"denied"|"not-found"|"in-use"|"insecure"|"unknown", loading: boolean, retry: () => void }}
+ */
+const useMediaDevice = (enabled = true) => {
+  const [state, setState] = useState({ stream: null, error: null, loading: enabled });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let mediaStream;
+    if (!enabled) {
+      setState({ stream: null, error: null, loading: false });
+      return undefined;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      // Camera access needs HTTPS (or localhost).
+      setState({ stream: null, error: "insecure", loading: false });
+      return undefined;
+    }
+
+    let cancelled = false;
+    let acquired = null;
+    setState((s) => ({ ...s, loading: true, error: null }));
+
     navigator.mediaDevices
-      .getUserMedia({ audio: true, video: true })
+      .getUserMedia(CONSTRAINTS)
       .then((stream) => {
-        setStream(stream);
-        mediaStream = stream; // Store the stream for cleanup
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        acquired = stream;
+        setState({ stream, error: null, loading: false });
       })
-      .catch((err) => {
-        console.error("Error accessing media devices:", err);
+      .catch((error) => {
+        if (cancelled) return;
+        console.warn("[media] getUserMedia failed:", error);
+        setState({ stream: null, error: classify(error), loading: false });
       });
 
     return () => {
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-      }
+      cancelled = true;
+      acquired?.getTracks().forEach((t) => t.stop());
     };
-  }, []); // Run once on mount
+  }, [enabled, attempt]);
 
-  return stream;
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { ...state, retry };
 };
 
-export default useMedia;
+export default useMediaDevice;

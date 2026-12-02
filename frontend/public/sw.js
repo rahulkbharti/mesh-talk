@@ -1,4 +1,5 @@
-const CACHE_NAME = 'meshtalk-cache-v1';
+// Bump on releases that change caching behaviour; old caches are deleted on activate.
+const CACHE_NAME = 'meshtalk-cache-v2';
 
 // Core shell assets to precache on install
 const PRECACHE_ASSETS = [

@@ -1,5 +1,6 @@
 export function registerServiceWorker() {
-  if ('serviceWorker' in navigator && process.env.NODE_ENV !== 'test') {
+  // Production only: in dev, cached modules would hide your latest changes.
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => {
       // Use import.meta.env.BASE_URL to handle /mesh-talk/ or / properly
       const swUrl = `${import.meta.env.BASE_URL}sw.js`;

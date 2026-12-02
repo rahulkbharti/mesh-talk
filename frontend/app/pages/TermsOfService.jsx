@@ -1,45 +1,71 @@
-import React from "react";
-import { Container, Typography, Box, Paper } from "@mui/material";
-import darkPinkLoveTheme from "../utils/theme";
-import { ThemeProvider } from "@mui/material/styles";
-import CssBaseline from "@mui/material/CssBaseline";
+import { Link } from "react-router-dom";
+import { Link as MuiLink } from "@mui/material";
+import LegalPage from "../components/LegalPage";
 
-const TermsOfService = () => {
-  return (
-    <ThemeProvider theme={darkPinkLoveTheme}>
-      <CssBaseline />
-      <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 8 }}>
-        <Container maxWidth="md">
-          <Paper sx={{ p: 4, borderRadius: 3 }}>
-            <Typography variant="h2" component="h1" gutterBottom>
-              Terms of Service
-            </Typography>
-            <Typography variant="h5" component="h2" gutterBottom sx={{ mt: 4 }}>
-              1. Terms
-            </Typography>
-            <Typography variant="body1" paragraph>
-              By accessing the website at MeshTalk, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws. If you do not agree with any of these terms, you are prohibited from using or accessing this site.
-            </Typography>
-            <Typography variant="h5" component="h2" gutterBottom sx={{ mt: 4 }}>
-              2. Use License
-            </Typography>
-            <Typography variant="body1" paragraph>
-              Permission is granted to temporarily download one copy of the materials (information or software) on MeshTalk's website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title.
-            </Typography>
-            <Typography variant="h5" component="h2" gutterBottom sx={{ mt: 4 }}>
-              3. Disclaimer
-            </Typography>
-            <Typography variant="body1" paragraph>
-              The materials on MeshTalk's website are provided on an 'as is' basis. MeshTalk makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.
-            </Typography>
-            <Typography variant="body1" paragraph sx={{ mt: 4 }}>
-              These terms and conditions are effective as of 23 November 2025.
-            </Typography>
-          </Paper>
-        </Container>
-      </Box>
-    </ThemeProvider>
-  );
-};
+const sections = [
+  {
+    heading: "Who can use MeshTalk",
+    body: (
+      <>
+        You must be at least 18 years old. By using MeshTalk you confirm that you are, and that using it is
+        legal where you live.
+      </>
+    ),
+  },
+  {
+    heading: "Your behaviour",
+    body: (
+      <>
+        You agree to follow the <MuiLink component={Link} to="/community-guidelines">
+          Community Guidelines
+        </MuiLink>. You are
+        responsible for what you show, say and share. Do not record or screenshot people without their
+        consent.
+      </>
+    ),
+  },
+  {
+    heading: "Moderation",
+    body: (
+      <>
+        Anyone can report the person they are talking to. People who are reported repeatedly are
+        automatically banned for a period of time. We may also block access at our discretion, without
+        notice, to keep the service safe.
+      </>
+    ),
+  },
+  {
+    heading: "Strangers are strangers",
+    body: (
+      <>
+        You are matched with people you do not know. We do not verify identities and cannot control what
+        other users do. Leave or report any chat that makes you uncomfortable.
+      </>
+    ),
+  },
+  {
+    heading: "Disclaimer",
+    body: (
+      <>
+        MeshTalk is provided &quot;as is&quot;, without warranties of any kind. We do not guarantee that the
+        service will be available, uninterrupted or error-free, and to the extent permitted by law we are
+        not liable for any loss arising from your use of it.
+      </>
+    ),
+  },
+  {
+    heading: "Changes",
+    body: (
+      <>
+        We may update these terms. Continuing to use MeshTalk after a change means you accept the updated
+        terms.
+      </>
+    ),
+  },
+];
+
+const TermsOfService = () => (
+  <LegalPage title="Terms of Service" effective="2 December 2026" sections={sections} />
+);
 
 export default TermsOfService;

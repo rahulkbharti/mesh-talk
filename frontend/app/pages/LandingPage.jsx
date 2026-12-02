@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   AppBar,
   Toolbar,
@@ -9,9 +9,7 @@ import {
   Grid,
   Paper,
   Typography,
-  useTheme,
   ThemeProvider,
-  createTheme,
   Avatar,
   Divider,
   IconButton,
@@ -23,8 +21,6 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  useMediaQuery,
-  TextField,
 } from "@mui/material";
 import {
   Videocam as VideocamIcon,
@@ -46,7 +42,8 @@ import { Link } from "react-router-dom";
 import darkPinkLoveTheme from "../utils/theme";
 import FloatingHearts from "../components/FloatingHearts";
 import PwaInstallPrompt from "../components/PwaInstallPrompt";
-import { io } from "socket.io-client";
+import PulseHeart from "../components/PulseHeart";
+import ContactForm from "../components/ContactForm";
 
 const SOCKET_SERVER = import.meta.env.VITE_BACKEND;
 
@@ -69,18 +66,23 @@ const LandingPage = () => {
     { text: 'Contact', icon: <ContactMailIcon />, href: '#contact' },
   ];
 
-  // Simulate live user count
+  // Live online count. Polling the backend also wakes it up (free hosting tiers
+  // sleep when idle), so it's ready by the time the visitor clicks "Start".
   useEffect(() => {
-    const socket = io(SOCKET_SERVER, { autoConnect: false });
-    socket.connect();
-    socket.on("connect", () => {
-      console.log("Socket Connected:", socket.id);
-    });
-    socket.on("onlineUsers", (count) => {
-      setOnlineUsers(count?.totalConnected ?? 0);
-    });
+    if (!SOCKET_SERVER) return undefined;
+    let cancelled = false;
+    const load = () =>
+      fetch(`${SOCKET_SERVER}/api/stats`, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((stats) => {
+          if (!cancelled && stats) setOnlineUsers(Number(stats.online) || 0);
+        })
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, 20_000);
     return () => {
-      socket.disconnect();
+      cancelled = true;
+      clearInterval(timer);
     };
   }, []);
 
@@ -309,7 +311,7 @@ const LandingPage = () => {
 
             {/* Menu Items */}
             <List>
-              {menuItems.map((item, index) => (
+              {menuItems.map((item) => (
                 <ListItem key={item.text} disablePadding>
                   <ListItemButton
                     component={item.link ? Link : 'a'}
@@ -568,19 +570,19 @@ const LandingPage = () => {
                   sx={{
                     height: { xs: 300, md: 500 },
                     width: "100%",
-                    backgroundImage: "url('https://media.tenor.com/idwX3P42TuQAAAAi/peachu-gomu.gif')",
-                    backgroundSize: "contain",
-                    backgroundRepeat: "no-repeat",
-                    backgroundPosition: "center",
-                    // Added a subtle drop shadow to the graphic to make it pop
-                    filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.15))",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                     animation: "float 6s ease-in-out infinite",
                     "@keyframes float": {
                       "0%, 100%": { transform: "translateY(0)" },
                       "50%": { transform: "translateY(-20px)" },
                     },
+                    "@media (prefers-reduced-motion: reduce)": { animation: "none" },
                   }}
-                />
+                >
+                  <PulseHeart size={260} active />
+                </Box>
               </Grid>
 
             </Grid>
@@ -594,7 +596,7 @@ const LandingPage = () => {
             align="center"
             sx={{ mb: { xs: 4, md: 6 }, fontWeight: 700, color: "primary.main", fontSize: { xs: '2rem', md: '3rem' } }}
           >
-            Why You'll Love Our Platform
+            Why You&apos;ll Love Our Platform
           </Typography>
           <Grid container spacing={4}>
             {[
@@ -813,55 +815,9 @@ const LandingPage = () => {
               Contact Us
             </Typography>
             <Typography variant="h6" sx={{ mb: 4, opacity: 0.8 }}>
-              Have questions or feedback? We'd love to hear from you!
+              Have questions or feedback? We&apos;d love to hear from you!
             </Typography>
-            <Box component="form" noValidate autoComplete="off" sx={{ mt: 1, textAlign: 'left' }}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    name="name"
-                    variant="outlined"
-                    required
-                    fullWidth
-                    id="name"
-                    label="Your Name"
-
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <TextField
-                    variant="outlined"
-                    required
-                    fullWidth
-                    id="email"
-                    label="Email Address"
-                    name="email"
-                    autoComplete="email"
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <TextField
-                    variant="outlined"
-                    required
-                    fullWidth
-                    name="message"
-                    label="Message"
-                    id="message"
-                    multiline
-                    rows={4}
-                  />
-                </Grid>
-              </Grid>
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                color="primary"
-                sx={{ mt: 3, mb: 2, py: 1.5, fontSize: '1.1rem', fontWeight: 600, borderRadius: 50 }}
-              >
-                Send Message
-              </Button>
-            </Box>
+            <ContactForm />
           </Container>
         </Box>
 

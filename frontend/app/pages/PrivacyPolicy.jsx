@@ -1,48 +1,87 @@
-import React from "react";
-import { Container, Typography, Box, Paper } from "@mui/material";
-import darkPinkLoveTheme from "../utils/theme";
-import { ThemeProvider } from "@mui/material/styles";
-import CssBaseline from "@mui/material/CssBaseline";
+import LegalPage from "../components/LegalPage";
 
-const PrivacyPolicy = () => {
-  return (
-    <ThemeProvider theme={darkPinkLoveTheme}>
-      <CssBaseline />
-      <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 8 }}>
-        <Container maxWidth="md">
-          <Paper sx={{ p: 4, borderRadius: 3 }}>
-            <Typography variant="h2" component="h1" gutterBottom>
-              Privacy Policy
-            </Typography>
-            <Typography variant="body1" paragraph>
-              Your privacy is important to us. It is MeshTalk's policy to respect your privacy regarding any information we may collect from you across our website, and other sites we own and operate.
-            </Typography>
-            <Typography variant="h5" component="h2" gutterBottom sx={{ mt: 4 }}>
-              1. Information we collect
-            </Typography>
-            <Typography variant="body1" paragraph>
-              We only ask for personal information when we truly need it to provide a service to you. We collect it by fair and lawful means, with your knowledge and consent. We also let you know why we’re collecting it and how it will be used.
-            </Typography>
-            <Typography variant="h5" component="h2" gutterBottom sx={{ mt: 4 }}>
-              2. How we use your information
-            </Typography>
-            <Typography variant="body1" paragraph>
-              We only retain collected information for as long as necessary to provide you with your requested service. What data we store, we’ll protect within commercially acceptable means to prevent loss and theft, as well as unauthorized access, disclosure, copying, use or modification.
-            </Typography>
-            <Typography variant="h5" component="h2" gutterBottom sx={{ mt: 4 }}>
-              3. Security
-            </Typography>
-            <Typography variant="body1" paragraph>
-              The security of your Personal Information is important to us, but remember that no method of transmission over the Internet, or method of electronic storage is 100% secure. While we strive to use commercially acceptable means to protect your Personal Information, we cannot guarantee its absolute security.
-            </Typography>
-            <Typography variant="body1" paragraph sx={{ mt: 4 }}>
-              This policy is effective as of 23 November 2025.
-            </Typography>
-          </Paper>
-        </Container>
-      </Box>
-    </ThemeProvider>
-  );
-};
+const sections = [
+  {
+    heading: "No accounts, no recordings",
+    body: (
+      <>
+        MeshTalk has no sign-up. We do not ask for your name, email or phone number. Your video, audio
+        and chat messages travel directly between your browser and your chat partner&apos;s browser
+        (peer-to-peer, encrypted by WebRTC). We do not record, store or read them. When a direct
+        connection is impossible, the encrypted stream may pass through a relay (TURN) server, which
+        cannot decrypt it.
+      </>
+    ),
+  },
+  {
+    heading: "What our server handles",
+    body: (
+      <ul>
+        <li>
+          <strong>Your random nickname, interests and chat mode</strong>, used to find you a match. They are
+          kept in memory only while you are connected and are shared with the person you are matched with
+          (only the interests you have in common are shown).
+        </li>
+        <li>
+          <strong>Your IP address</strong>, used to limit connections and to enforce bans. We keep only a
+          salted, one-way hash of it, in memory.
+        </li>
+        <li>
+          <strong>Reports.</strong> If you report someone (or are reported), the reason, time and hashed IP
+          addresses are written to our server logs for safety review.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    heading: "What your chat partner can see",
+    body: (
+      <>
+        Because the connection is peer-to-peer, your chat partner&apos;s browser learns your IP address,
+        which reveals your approximate location and internet provider. This is true of most video chat
+        services. If that concerns you, use a VPN. Your partner can also record their screen, so never
+        share anything you would not want saved.
+      </>
+    ),
+  },
+  {
+    heading: "Stored on your device",
+    body: (
+      <>
+        Your browser&apos;s local storage remembers your interests, chat mode and that you confirmed you are
+        18+. The app also caches its own files so it loads quickly. You can clear all of this in your
+        browser settings at any time.
+      </>
+    ),
+  },
+  {
+    heading: "Third parties",
+    body: (
+      <>
+        The website is hosted on GitHub Pages and the matching server on a cloud host; both see your IP
+        address in their access logs. Fonts load from Google Fonts. Connection-discovery (STUN) servers
+        run by Google and Cloudflare see your IP address when a call starts. We do not use advertising or
+        analytics trackers, and we do not sell data.
+      </>
+    ),
+  },
+  {
+    heading: "Children",
+    body: <>MeshTalk is only for people aged 18 and over. We remove anyone we believe is under 18.</>,
+  },
+  {
+    heading: "Contact",
+    body: <>Questions about privacy? Reach us through the Contact page.</>,
+  },
+];
+
+const PrivacyPolicy = () => (
+  <LegalPage
+    title="Privacy Policy"
+    effective="2 December 2026"
+    intro="MeshTalk is built to know as little about you as possible. This page explains exactly what is handled, by whom, and why."
+    sections={sections}
+  />
+);
 
 export default PrivacyPolicy;
