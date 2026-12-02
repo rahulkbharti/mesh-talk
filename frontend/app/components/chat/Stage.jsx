@@ -4,6 +4,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import BlockIcon from "@mui/icons-material/Block";
 import VideocamOffOutlinedIcon from "@mui/icons-material/VideocamOffOutlined";
 import VideocamOutlinedIcon from "@mui/icons-material/VideocamOutlined";
+import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
 import PulseHeart from "../PulseHeart";
 import { STATUS } from "../../hooks/useWebRTC";
 import { tokens } from "../../utils/theme";
@@ -104,6 +105,11 @@ function Setup({ profile, canChangeMode, onModeChange, onEditInterests }) {
           {profile.interests.length ? "Edit" : "Add interests"}
         </Button>
       </Box>
+      {profile.chatType === "video" && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+          <HeadphonesOutlinedIcon sx={{ fontSize: 16 }} /> Tip: headphones give you echo-free audio
+        </Typography>
+      )}
     </Box>
   );
 }

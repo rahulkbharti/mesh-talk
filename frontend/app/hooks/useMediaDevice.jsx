@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 
 const CONSTRAINTS = {
-  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  audio: {
+    // Echo cancellation stops the other person's voice (from your speakers)
+    // being sent back to them. Mono and voice isolation help it work better.
+    echoCancellation: { ideal: true },
+    noiseSuppression: { ideal: true },
+    autoGainControl: { ideal: true },
+    voiceIsolation: { ideal: true },
+    channelCount: { ideal: 1 },
+  },
   video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
 };
 
@@ -22,24 +30,30 @@ function classify(error) {
   }
 }
 
+/** False only when the browser reports it could not enable echo cancellation. */
+function echoCancellationOn(stream) {
+  const settings = stream.getAudioTracks()[0]?.getSettings?.() ?? {};
+  return settings.echoCancellation !== false;
+}
+
 /**
  * Requests camera + microphone while `enabled` is true and releases them when it
  * turns false or the component unmounts.
  *
- * @returns {{ stream: MediaStream|null, error: null|"denied"|"not-found"|"in-use"|"insecure"|"unknown", loading: boolean, retry: () => void }}
+ * @returns {{ stream: MediaStream|null, error: null|"denied"|"not-found"|"in-use"|"insecure"|"unknown", loading: boolean, echoCancellation: boolean, retry: () => void }}
  */
 const useMediaDevice = (enabled = true) => {
-  const [state, setState] = useState({ stream: null, error: null, loading: enabled });
+  const [state, setState] = useState({ stream: null, error: null, loading: enabled, echoCancellation: true });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!enabled) {
-      setState({ stream: null, error: null, loading: false });
+      setState({ stream: null, error: null, loading: false, echoCancellation: true });
       return undefined;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       // Camera access needs HTTPS (or localhost).
-      setState({ stream: null, error: "insecure", loading: false });
+      setState({ stream: null, error: "insecure", loading: false, echoCancellation: true });
       return undefined;
     }
 
@@ -55,12 +69,12 @@ const useMediaDevice = (enabled = true) => {
           return;
         }
         acquired = stream;
-        setState({ stream, error: null, loading: false });
+        setState({ stream, error: null, loading: false, echoCancellation: echoCancellationOn(stream) });
       })
       .catch((error) => {
         if (cancelled) return;
         console.warn("[media] getUserMedia failed:", error);
-        setState({ stream: null, error: classify(error), loading: false });
+        setState({ stream: null, error: classify(error), loading: false, echoCancellation: true });
       });
 
     return () => {

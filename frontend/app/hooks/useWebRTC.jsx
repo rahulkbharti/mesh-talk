@@ -73,7 +73,14 @@ const useWebRTC = (serverUrl, profile, localStream) => {
   // Callback refs, so <video> elements that mount later still get their stream.
   const localVideoRef = useCallback((node) => {
     localVideoEl.current = node;
-    if (node) node.srcObject = streamRef.current ?? null;
+    if (node) {
+      // Never play your own mic back to you (set directly: React's `muted`
+      // prop has historically been unreliable).
+      node.muted = true;
+      node.defaultMuted = true;
+      node.volume = 0;
+      node.srcObject = streamRef.current ?? null;
+    }
   }, []);
   const remoteVideoRef = useCallback((node) => {
     remoteVideoEl.current = node;

@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import useWebRTC, { STATUS } from "../hooks/useWebRTC";
 import useMediaDevice from "../hooks/useMediaDevice";
+import useOtherTabs from "../hooks/useOtherTabs";
 import { setChatType } from "../modules/intrest/intrestSlice";
 import Brand from "../components/Brand";
 import OnlinePill from "../components/OnlinePill";
@@ -56,6 +57,7 @@ const ConnectionPage = () => {
   const [reportOpen, setReportOpen] = useState(false);
 
   const media = useMediaDevice(isVideoMode && ageConfirmed);
+  const otherTabs = useOtherTabs();
   const rtc = useWebRTC(SOCKET_SERVER, profile, isVideoMode ? media.stream : null);
   const { status, partner, messages, partnerTyping, next, sendMessage, notifyTyping } = rtc;
   const elapsed = useSearchTimer(status);
@@ -162,6 +164,20 @@ const ConnectionPage = () => {
               }
             >
               {MEDIA_ERRORS[media.error]}
+            </Alert>
+          )}
+
+          {isVideoMode && otherTabs > 0 && (
+            <Alert severity="warning" sx={{ flexShrink: 0 }}>
+              MeshTalk is open in another tab on this device. Two tabs on one device hear each other and
+              cause loud echo. Close the other tab, or test from a second device in another room (or with
+              headphones).
+            </Alert>
+          )}
+          {isVideoMode && media.stream && !media.echoCancellation && (
+            <Alert severity="info" sx={{ flexShrink: 0 }}>
+              Your browser couldn&apos;t turn on echo cancellation. Use headphones so the other person
+              doesn&apos;t hear an echo.
             </Alert>
           )}
 
