@@ -1,35 +1,163 @@
-import { createTheme } from "@mui/material";
+import { alpha, createTheme } from "@mui/material";
 
-const darkPinkLoveTheme = createTheme({
-    palette: {
-        mode: "dark", // Dark theme
-        primary: {
-            main: "#E91E63", // Strong Pink
+/**
+ * Design tokens. Colours were picked for WCAG AA:
+ *  - white text on `pink` / `gradient` buttons ≥ 4.5:1
+ *  - `pinkText` and `textMuted` on the background ≥ 7:1
+ */
+export const tokens = {
+  bg: "#0C0A10",
+  surface: "#16131C",
+  surfaceRaised: "#1E1A26",
+  border: "rgba(255, 255, 255, 0.08)",
+  borderStrong: "rgba(255, 255, 255, 0.16)",
+  text: "#F6F3F8",
+  textMuted: "#ABA4B6",
+  pink: "#E11D74",
+  pinkText: "#FF6FA3",
+  violet: "#7C3AED",
+  violetText: "#A78BFA",
+  green: "#2FD38A",
+  red: "#FF5A5F",
+  gradient: "linear-gradient(135deg, #E11D74 0%, #7C3AED 100%)",
+  glow: "0 10px 30px rgba(225, 29, 116, 0.35)",
+  glass: "rgba(12, 10, 16, 0.55)",
+  radius: 16,
+  font: '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+};
+
+const theme = createTheme({
+  palette: {
+    mode: "dark",
+    primary: { main: tokens.pink, light: tokens.pinkText, dark: "#B8155D", contrastText: "#fff" },
+    secondary: { main: tokens.violet, light: tokens.violetText, contrastText: "#fff" },
+    success: { main: tokens.green },
+    error: { main: tokens.red },
+    background: { default: tokens.bg, paper: tokens.surface },
+    text: { primary: tokens.text, secondary: tokens.textMuted },
+    divider: tokens.border,
+  },
+  // Base unit for `borderRadius: n` in sx (n × 4px). Components set their own radii below.
+  shape: { borderRadius: 4 },
+  typography: {
+    fontFamily: tokens.font,
+    h1: { fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05 },
+    h2: { fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.1 },
+    h3: { fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1.15 },
+    h4: { fontWeight: 700, letterSpacing: "-0.02em" },
+    h5: { fontWeight: 700, letterSpacing: "-0.01em" },
+    h6: { fontWeight: 700 },
+    subtitle1: { fontWeight: 600 },
+    button: { fontWeight: 700, textTransform: "none", letterSpacing: 0 },
+    overline: { fontWeight: 700, letterSpacing: "0.12em" },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: { backgroundColor: tokens.bg, WebkitFontSmoothing: "antialiased" },
+        "::selection": { background: alpha(tokens.pink, 0.45) },
+        "*:focus-visible": { outline: `2px solid ${tokens.pinkText}`, outlineOffset: 2 },
+        "@media (prefers-reduced-motion: reduce)": {
+          "*, *::before, *::after": { animationDuration: "0.01ms !important", transitionDuration: "0.01ms !important" },
         },
-        secondary: {
-            main: "#FF80AB", // Lighter Pink
-        },
-        background: {
-            default: "#121212", // Standard Dark Background
-            paper: "#1e1e1e", // Softer Dark for Cards
-        },
-        text: {
-            primary: "#ffffff",
-            secondary: "#bbbbbb",
-        },
+      },
     },
-    typography: {
-        // fontFamily: '"Comic Sans MS", "cursive", "Arial", sans-serif', // Playful font
-        h1: {
-            fontWeight: 700,
-            fontSize: "3.5rem",
-            color: "#ffffff", // White heading for dark theme
-        },
-        h4: {
-            fontWeight: 600,
-            color: "#f0f0f0",
-        },
+    MuiPaper: {
+      // Remove MUI's grey "elevation overlay" in dark mode; we use borders instead.
+      styleOverrides: { root: { backgroundImage: "none" } },
     },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: { borderRadius: 999, paddingInline: 20, minHeight: 40 },
+        sizeLarge: { minHeight: 52, paddingInline: 28, fontSize: "1rem" },
+        containedPrimary: {
+          background: tokens.gradient,
+          boxShadow: tokens.glow,
+          "&:hover": { background: tokens.gradient, filter: "brightness(1.08)", boxShadow: tokens.glow },
+          "&.Mui-disabled": { background: tokens.surfaceRaised, color: tokens.textMuted, boxShadow: "none" },
+        },
+        outlined: {
+          borderColor: tokens.borderStrong,
+          color: tokens.text,
+          "&:hover": { borderColor: tokens.pinkText, backgroundColor: alpha(tokens.pink, 0.08) },
+        },
+        text: { color: tokens.text, "&:hover": { backgroundColor: alpha("#fff", 0.06) } },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: { root: { "&:hover": { backgroundColor: alpha("#fff", 0.08) } } },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: { fontWeight: 600, borderRadius: 999 },
+        outlined: { borderColor: tokens.borderStrong },
+        colorPrimary: { background: alpha(tokens.pink, 0.18), color: tokens.pinkText },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: tokens.surface,
+          border: `1px solid ${tokens.border}`,
+          borderRadius: 20,
+          boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
+        },
+      },
+    },
+    MuiDialogTitle: { styleOverrides: { root: { fontWeight: 800, fontSize: "1.25rem", paddingBottom: 4 } } },
+    MuiBackdrop: {
+      styleOverrides: { root: { backgroundColor: "rgba(6, 4, 10, 0.72)", backdropFilter: "blur(6px)" } },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 999,
+          backgroundColor: tokens.surfaceRaised,
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: tokens.border },
+          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: tokens.borderStrong },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: tokens.pinkText, borderWidth: 1 },
+          "&.MuiInputBase-multiline": { borderRadius: 16 },
+        },
+        input: { paddingInline: 18 },
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        root: { backgroundColor: tokens.surfaceRaised, borderRadius: 999, padding: 4, gap: 4 },
+        grouped: { border: 0, borderRadius: "999px !important" },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          textTransform: "none",
+          fontWeight: 700,
+          color: tokens.textMuted,
+          paddingInline: 14,
+          "&.Mui-selected": { background: tokens.gradient, color: "#fff" },
+          "&.Mui-selected:hover": { background: tokens.gradient, filter: "brightness(1.08)" },
+        },
+      },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: { backgroundColor: tokens.surfaceRaised, border: `1px solid ${tokens.border}`, fontSize: 12, fontWeight: 600 },
+      },
+    },
+    MuiAccordion: {
+      defaultProps: { disableGutters: true, elevation: 0 },
+      styleOverrides: {
+        root: {
+          backgroundColor: "transparent",
+          borderBottom: `1px solid ${tokens.border}`,
+          "&::before": { display: "none" },
+        },
+      },
+    },
+    MuiLink: { styleOverrides: { root: { color: tokens.pinkText } } },
+    MuiAlert: { styleOverrides: { root: { borderRadius: 14 } } },
+  },
 });
 
-export default darkPinkLoveTheme;
+export default theme;

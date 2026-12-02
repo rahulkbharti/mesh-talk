@@ -1,927 +1,474 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
-  AppBar,
-  Toolbar,
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Button,
   Container,
-  CssBaseline,
   Grid,
-  Paper,
+  Stack,
   Typography,
-  ThemeProvider,
-  Avatar,
-  Divider,
-  IconButton,
-  Chip,
-  GlobalStyles,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
 } from "@mui/material";
-import {
-  Videocam as VideocamIcon,
-  Chat as ChatIcon,
-  Public as PublicIcon,
-  Security as SecurityIcon,
-  ArrowForward as ArrowForwardIcon,
-  Facebook,
-  Twitter,
-  Instagram,
-  Favorite as FavoriteIcon,
-  Menu as MenuIcon,
-  Home as HomeIcon,
-  ContactMail as ContactMailIcon,
-  Psychology as PsychologyIcon,
-  Close as CloseIcon,
-} from "@mui/icons-material";
-import { Link } from "react-router-dom";
-import darkPinkLoveTheme from "../utils/theme";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
+import VideocamOutlinedIcon from "@mui/icons-material/VideocamOutlined";
+import InterestsOutlinedIcon from "@mui/icons-material/InterestsOutlined";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+
+import Brand from "../components/Brand";
+import OnlinePill from "../components/OnlinePill";
 import FloatingHearts from "../components/FloatingHearts";
 import PwaInstallPrompt from "../components/PwaInstallPrompt";
-import PulseHeart from "../components/PulseHeart";
-import ContactForm from "../components/ContactForm";
+import HeroMockup from "../components/landing/HeroMockup";
+import useOnlineCount from "../hooks/useOnlineCount";
+import { setChatType } from "../modules/intrest/intrestSlice";
+import { tokens } from "../utils/theme";
 
-const SOCKET_SERVER = import.meta.env.VITE_BACKEND;
+const gradientText = {
+  background: tokens.gradient,
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+};
 
+const STEPS = [
+  { title: "Pick a few interests", body: "Music, anime, coding, travel… or skip it and meet anyone." },
+  { title: "Tap Start", body: "We find someone who shares an interest. Nobody? You meet whoever's around." },
+  { title: "Say hi, or tap Next", body: "Video and chat right away. Not a vibe? Next person in one tap." },
+];
 
-const LandingPage = () => {
-  const [onlineUsers, setOnlineUsers] = useState(0);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  // const isXs = useMediaQuery('(max-width:600px)');
-  const toggleDrawer = (open) => (event) => {
-    if (event.type === 'keydown' && (event.key === 'Tab' || event.key === 'Shift')) {
-      return;
-    }
-    setDrawerOpen(open);
-  };
+const FEATURES = [
+  {
+    icon: InterestsOutlinedIcon,
+    title: "Matched by what you love",
+    body: "Shared interests come first, so conversations start easier. You'll see what you have in common the moment you connect.",
+    visual: ["music", "anime", "gaming", "travel", "coding"],
+  },
+  {
+    icon: VideocamOutlinedIcon,
+    title: "Video or text, your call",
+    body: "Camera shy? Switch to text-only chat. No camera or mic needed.",
+  },
+  {
+    icon: LockOutlinedIcon,
+    title: "Private by design",
+    body: "No sign-up and no profile. Video and messages go directly between you and the other person. We never record them.",
+  },
+  {
+    icon: FlagOutlinedIcon,
+    title: "Safety built in",
+    body: "18+ only. Report anyone in one tap: the chat ends, you never see them again, and repeat offenders are banned.",
+  },
+];
 
-  const menuItems = [
-    { text: 'Home', icon: <HomeIcon />, href: '#hero' },
-    { text: 'Features', icon: <PsychologyIcon />, href: '#features' },
-    { text: 'Start Chatting', icon: <ChatIcon />, link: '/connection' },
-    { text: 'Contact', icon: <ContactMailIcon />, href: '#contact' },
-  ];
+const FAQ = [
+  {
+    q: "Is MeshTalk free?",
+    a: "Yes. There's nothing to pay and no account to create. Open the site and start chatting.",
+  },
+  {
+    q: "Are my chats recorded?",
+    a: "No. Video, audio and messages travel directly between your browser and the other person's (peer-to-peer). MeshTalk's servers only introduce you to each other. Remember that the other person could still record their own screen.",
+  },
+  {
+    q: "How does matching work?",
+    a: "We look for someone online who shares the most interests with you. If nobody does within a few seconds, we match you with anyone who's available, so you never wait forever. Video and text users are matched separately.",
+  },
+  {
+    q: "What if someone is rude or inappropriate?",
+    a: "Tap the flag to report them. The chat ends immediately, you'll never be matched with them again, and people who are reported by several users get banned automatically.",
+  },
+  {
+    q: "Why does it say it couldn't connect?",
+    a: "Some networks (often mobile data or office Wi-Fi) block direct connections. Tap “Find someone new” to try again. Using Wi-Fi usually helps.",
+  },
+  {
+    q: "Can I use it on my phone?",
+    a: "Yes. It works in your phone's browser, and you can install it to your home screen like an app.",
+  },
+];
 
-  // Live online count. Polling the backend also wakes it up (free hosting tiers
-  // sleep when idle), so it's ready by the time the visitor clicks "Start".
+function Header({ online }) {
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    if (!SOCKET_SERVER) return undefined;
-    let cancelled = false;
-    const load = () =>
-      fetch(`${SOCKET_SERVER}/api/stats`, { cache: "no-store" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((stats) => {
-          if (!cancelled && stats) setOnlineUsers(Number(stats.online) || 0);
-        })
-        .catch(() => {});
-    load();
-    const timer = setInterval(load, 20_000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <ThemeProvider theme={darkPinkLoveTheme}>
-      <CssBaseline />
-      <GlobalStyles
-        styles={{
-          html: { scrollBehavior: 'smooth' },
-          body: { scrollBehavior: 'smooth' },
-          '#hero, #features, #how-it-works, #cta, #contact, #contact-us': {
-            scrollMarginTop: '90px'
-          }
-        }}
-      />
-      <FloatingHearts />
-      <Box
-        id="hero"
-        sx={{
-          minHeight: "100vh",
-          bgcolor: "background.default",
-          position: "relative",
-          zIndex: 1,
-          transition: "all 0.5s",
-        }}
-      >
-        {/* Header */}
-        <AppBar
-          position="sticky"
-          color="transparent"
-          elevation={0}
-          sx={{
-            pt: 2,
-            px: { xs: 2, md: 4 },
-            backdropFilter: 'blur(10px)',
-            backgroundColor: 'rgba(0, 0, 0, 0.00)',
-          }}
-        >
-          <Container maxWidth="lg" disableGutters>
-            <Toolbar sx={{ p: '0 !important', justifyContent: "space-between" }}>
-              {/* Left Side - Logo */}
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <Avatar
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    bgcolor: "primary.main",
-                    color: "white",
-                    fontWeight: "bold",
-                    fontSize: "1.2rem",
-                  }}
-                >
-                  <FavoriteIcon />
-                </Avatar>
-                <Typography
-                  variant="h6"
-                  noWrap
-                  component="div"
-                  sx={{
-                    fontWeight: 700,
-                    color: "primary.main",
-                    display: { sm: 'block' },
-                  }}
-                >
-                  MeshTalk
-                </Typography>
-              </Box>
-
-              <Box sx={{ flexGrow: 1 }} />
-
-              {/* Center - Nav Links (hidden on mobile) */}
-              <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2, mr: 2 }}>
-                <Button
-                  color="inherit"
-                  component="a"
-                  href="#features"
-                  sx={{
-                    textTransform: 'none',
-                    color: 'primary.main',
-                    '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' }
-                  }}
-                >
-                  Features
-                </Button>
-                <Button
-                  color="inherit"
-                  component={Link}
-                  to="/connection"
-                  sx={{
-                    textTransform: 'none',
-                    color: 'primary.main',
-                    '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' }
-                  }}
-                >
-                  Start Chatting
-                </Button>
-                <Button
-                  color="inherit"
-                  component="a"
-                  href="#contact"
-                  sx={{
-                    textTransform: 'none',
-                    color: 'primary.main',
-                    '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' }
-                  }}
-                >
-                  Contact
-                </Button>
-              </Box>
-
-              {/* Right Side - Online Users & Menu Button */}
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                {onlineUsers > 0 ? (
-                  <Chip
-                    icon={<FavoriteIcon fontSize="small" sx={{ color: "primary.main" }} />}
-                    label={
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        {onlineUsers.toLocaleString()} online
-                      </Typography>
-                    }
-                    sx={{
-                      bgcolor: "rgba(233, 30, 99, 0.1)",
-                      color: "primary.main",
-                      border: "1px solid",
-                      borderColor: "primary.main",
-                      px: 1,
-                      display: { sm: 'flex' },
-                    }}
-                  />
-                ) : (
-                  <Chip label="Connecting..." sx={{
-                    bgcolor: "rgba(233, 30, 99, 0.1)",
-                    color: "primary.main",
-                    border: "1px solid",
-                    borderColor: "primary.main",
-                    px: 1,
-                    display: { sm: 'flex' },
-                  }} />
-                )}
-
-                {/* Install App Button */}
-                <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-                  <PwaInstallPrompt variant="button" />
-                </Box>
-
-                {/* Mobile Menu Icon */}
-                <IconButton
-                  aria-label="menu"
-                  color="primary"
-                  onClick={toggleDrawer(true)}
-                  sx={{
-                    display: { xs: 'flex', md: 'none' },
-                    '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' }
-                  }}
-                >
-                  <MenuIcon />
-                </IconButton>
-              </Box>
-            </Toolbar>
-          </Container>
-        </AppBar>
-
-        {/* Side Drawer for Mobile */}
-        <Drawer
-          anchor="right"
-          open={drawerOpen}
-          onClose={toggleDrawer(false)}
-          PaperProps={{
-            sx: {
-              width: 280,
-              bgcolor: 'background.paper',
-              backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05))',
-            }
-          }}
-        >
-          <Box
-            sx={{ width: 280 }}
-            role="presentation"
-            onClick={toggleDrawer(false)}
-            onKeyDown={toggleDrawer(false)}
-          >
-            {/* Drawer Header */}
-            <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Avatar
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      bgcolor: 'primary.main',
-                      color: 'white',
-                    }}
-                  >
-                    {/* <FavoriteIcon /> */}
-                  </Avatar>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                    MeshTalk
-                  </Typography>
-                </Box>
-                <IconButton
-                  onClick={toggleDrawer(false)}
-                  sx={{
-                    color: 'primary.main',
-                    '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' },
-                  }}
-                  aria-label="close drawer"
-                >
-                  <CloseIcon />
-                </IconButton>
-              </Box>
-              <Chip
-                icon={<FavoriteIcon fontSize="small" />}
-                label={`${onlineUsers.toLocaleString()} online`}
-                size="small"
-                sx={{
-                  bgcolor: 'rgba(233, 30, 99, 0.1)',
-                  color: 'primary.main',
-                  border: '1px solid',
-                  borderColor: 'primary.main',
-                }}
-              />
-              <Box sx={{ mt: 2 }}>
-                <PwaInstallPrompt variant="button" />
-              </Box>
-            </Box>
-
-            {/* Menu Items */}
-            <List>
-              {menuItems.map((item) => (
-                <ListItem key={item.text} disablePadding>
-                  <ListItemButton
-                    component={item.link ? Link : 'a'}
-                    to={item.link}
-                    href={item.href}
-                    sx={{
-                      py: 2,
-                      '&:hover': {
-                        bgcolor: 'rgba(233, 30, 99, 0.1)',
-                      },
-                    }}
-                  >
-                    <ListItemIcon sx={{ color: 'primary.main', minWidth: 48 }}>
-                      {item.icon}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={item.text}
-                      primaryTypographyProps={{
-                        fontWeight: 500,
-                        fontSize: '1rem',
-                      }}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-
-            <Divider sx={{ my: 2 }} />
-
-            {/* Social Links in Drawer */}
-            <Box sx={{ px: 3, pb: 3 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
-                Follow Us
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
-                <IconButton
-                  color="primary"
-                  aria-label="Facebook"
-                  href="https://facebook.com"
-                  target="_blank"
-                  sx={{ '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' } }}
-                >
-                  <Facebook />
-                </IconButton>
-                <IconButton
-                  color="primary"
-                  aria-label="Twitter"
-                  href="https://twitter.com"
-                  target="_blank"
-                  sx={{ '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' } }}
-                >
-                  <Twitter />
-                </IconButton>
-                <IconButton
-                  color="primary"
-                  aria-label="Instagram"
-                  href="https://instagram.com"
-                  target="_blank"
-                  sx={{ '&:hover': { bgcolor: 'rgba(233, 30, 99, 0.1)' } }}
-                >
-                  <Instagram />
-                </IconButton>
-              </Box>
-            </Box>
-          </Box>
-        </Drawer>
-
-        {/* Hero Section */}
-        <Box
-          sx={{
-            // --- REQUESTED CHANGES ---
-            minHeight: "calc(100vh - 100px)", // Full viewport height minus header
-            display: "flex",
-            alignItems: "center",
-            // -------------------------
-            pt: { xs: 8, md: 0 }, // Added padding top for mobile, 0 for desktop (since it's centered)
-            pb: { xs: 8, md: 0 },
-            color: "text.primary",
-            position: "relative",
-
-          }}
-        >
-          <Container maxWidth="lg">
-            <Grid container spacing={6} alignItems="center">
-
-              {/* LEFT SIDE: TEXT CONTENT */}
-              <Grid item xs={12} md={6} sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-
-                {/* New: "Badge" content */}
-                <Box
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 1,
-                    bgcolor: "rgba(233, 30, 99, 0.1)",
-                    color: "primary.main",
-                    px: 2,
-                    py: 0.5,
-                    borderRadius: 10,
-                    mb: 3,
-                    fontSize: "0.875rem",
-                    fontWeight: 600,
-                  }}
-                >
-                  <span style={{ fontSize: "1.2rem" }}>✨</span> #1 Platform for Meaningful Connections
-                </Box>
-
-                <Typography
-                  component="h1"
-                  variant="h1"
-                  gutterBottom
-                  sx={{
-                    fontWeight: 800,
-                    lineHeight: 1.1,
-                    mb: 3,
-                    fontSize: { xs: '2.5rem', sm: '3.2rem', md: '4rem' },
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  Connect with Kind{" "}
-                  <span
-                    style={{
-                      color: darkPinkLoveTheme.palette.primary.main,
-                      position: "relative",
-                      display: "inline-block",
-                    }}
-                  >
-                    Hearts
-                    {/* Optional decorative underline SVG could go here */}
-                  </span>
-                </Typography>
-
-                <Typography
-                  variant="h5"
-                  sx={{
-                    mb: 4,
-                    opacity: 0.8,
-                    fontSize: { xs: '1.1rem', md: '1.3rem' },
-                    lineHeight: 1.6,
-                    maxWidth: { md: "90%" },
-                  }}
-                >
-                  Experience a safer way to meet new people. Engage in genuine video and
-                  text conversations where kindness comes first. No swiping, just connecting.
-                </Typography>
-
-                <Box
-                  sx={{
-                    display: "flex",
-                    gap: 2,
-                    flexWrap: "wrap",
-                    justifyContent: { xs: 'center', md: 'flex-start' },
-                    mb: 5, // Added margin bottom to separate from stats
-                  }}
-                >
-                  <Link to="/connection" style={{ textDecoration: 'none' }}>
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      size="large"
-                      endIcon={<ArrowForwardIcon />}
-                      sx={{
-                        px: 4,
-                        py: 1.8,
-                        borderRadius: 50,
-                        fontSize: "1.1rem",
-                        textTransform: "none",
-                        fontWeight: 700,
-                        boxShadow: "0 8px 25px rgba(233, 30, 99, 0.35)",
-                        transition: "all 0.3s ease",
-                        "&:hover": {
-                          transform: "translateY(-3px)",
-                          boxShadow: "0 12px 30px rgba(233, 30, 99, 0.5)",
-                        },
-                        width: { xs: "100%", sm: "auto" },
-                      }}
-                    >
-                      Start Chatting Now
-                    </Button>
-                  </Link>
-
-                  <Button
-                    variant="outlined"
-                    color="secondary"
-                    size="large"
-                    component="a"
-                    href="#how-it-works"
-                    sx={{
-                      px: 4,
-                      py: 1.8,
-                      borderRadius: 50,
-                      fontSize: "1.1rem",
-                      textTransform: "none",
-                      fontWeight: 600,
-                      borderWidth: 2,
-                      width: { xs: "100%", sm: "auto" },
-                      "&:hover": {
-                        borderWidth: 2,
-                        bgcolor: "rgba(233, 30, 99, 0.05)",
-                      },
-                    }}
-                  >
-                    How It Works
-                  </Button>
-                </Box>
-
-
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 4,
-                    justifyContent: { xs: "center", md: "flex-start" },
-                    mb: 2,
-                  }}
-                >
-                  {[
-                    { label: "Total Users", value: "12,450+" },
-                    { label: "Connections Made", value: "87,300+" },
-                    { label: "Avg Call Rating", value: "4.9/5" },
-                  ].map((stat) => (
-                    <Box
-                      key={stat.label}
-                      sx={{
-                        minWidth: 110,
-                        px: 2,
-                        py: 1,
-                        borderRadius: 3,
-                        bgcolor: "rgba(233,30,99,0.06)",
-                        border: "1px solid",
-                        borderColor: "primary.main",
-                        textAlign: "center",
-                      }}
-                    >
-                      <Typography
-                        variant="h5"
-                        sx={{
-                          fontWeight: 700,
-                          color: "primary.main",
-                          lineHeight: 1.1,
-                        }}
-                      >
-                        {stat.value}
-                      </Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 500, opacity: 0.8 }}>
-                        {stat.label}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
-              </Grid>
-
-              {/* RIGHT SIDE: IMAGE */}
-              <Grid item xs={12} md={6}>
-                <Box
-                  sx={{
-                    height: { xs: 300, md: 500 },
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    animation: "float 6s ease-in-out infinite",
-                    "@keyframes float": {
-                      "0%, 100%": { transform: "translateY(0)" },
-                      "50%": { transform: "translateY(-20px)" },
-                    },
-                    "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-                  }}
-                >
-                  <PulseHeart size={260} active />
-                </Box>
-              </Grid>
-
-            </Grid>
-          </Container>
+    <Box
+      component="header"
+      sx={{
+        position: "sticky",
+        top: 0,
+        zIndex: 10,
+        transition: "background-color .2s, border-color .2s",
+        bgcolor: scrolled ? "rgba(12, 10, 16, 0.8)" : "transparent",
+        backdropFilter: scrolled ? "blur(14px)" : "none",
+        borderBottom: "1px solid",
+        borderColor: scrolled ? tokens.border : "transparent",
+      }}
+    >
+      <Container maxWidth="lg" sx={{ display: "flex", alignItems: "center", gap: 2, height: { xs: 64, md: 72 } }}>
+        <Brand size={34} />
+        <Box component="nav" sx={{ display: { xs: "none", md: "flex" }, gap: 0.5, ml: 4 }}>
+          {[
+            ["How it works", "#how-it-works"],
+            ["Safety", "#features"],
+            ["FAQ", "#faq"],
+          ].map(([label, href]) => (
+            <Button key={href} href={href} variant="text" sx={{ color: "text.secondary", "&:hover": { color: "text.primary" } }}>
+              {label}
+            </Button>
+          ))}
         </Box>
+        <Box sx={{ flex: 1 }} />
+        <Box sx={{ display: { xs: "none", sm: "block" } }}>
+          <OnlinePill count={online} />
+        </Box>
+        <Box sx={{ display: { xs: "none", md: "block" } }}>
+          <PwaInstallPrompt variant="button" />
+        </Box>
+        <Button component={Link} to="/connection" variant="contained" size="small" sx={{ minHeight: 38 }}>
+          Start chatting
+        </Button>
+      </Container>
+    </Box>
+  );
+}
 
-        {/* Features Section */}
-        <Container id="features" maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
-          <Typography
-            variant="h3"
-            align="center"
-            sx={{ mb: { xs: 4, md: 6 }, fontWeight: 700, color: "primary.main", fontSize: { xs: '2rem', md: '3rem' } }}
-          >
-            Why You&apos;ll Love Our Platform
-          </Typography>
-          <Grid container spacing={4}>
-            {[
-              {
-                icon: VideocamIcon,
-                title: "Video Chat",
-                description: "High-quality video calls with people worldwide",
-              },
-              {
-                icon: ChatIcon,
-                title: "Text Chat",
-                description: "Real-time text messaging during your conversations",
-              },
-              {
-                icon: PublicIcon,
-                title: "Global Reach",
-                description: "Connect with users from around the globe",
-              },
-              {
-                icon: SecurityIcon,
-                title: "Safe & Secure",
-                description: "Your privacy and security are our top priority",
-              },
-            ].map((feature, index) => {
-              const IconComponent = feature.icon;
-              return (
-                <Grid item xs={12} sm={6} md={3} key={index}>
-                  <Paper
-                    elevation={3}
-                    sx={{
-                      p: 4,
-                      height: "100%",
-                      borderRadius: 3,
-                      bgcolor: "background.paper",
-                      transition: "transform 0.3s, box-shadow 0.3s",
-                      "&:hover": {
-                        transform: "translateY(-5px)",
-                        boxShadow: "0 8px 20px rgba(233, 30, 99, 0.2)",
-                      },
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        textAlign: "center",
-                      }}
-                    >
-                      <Avatar
-                        sx={{
-                          bgcolor: "secondary.main",
-                          width: 70,
-                          height: 70,
-                          mb: 3,
-                        }}
-                      >
-                        <IconComponent sx={{ fontSize: 40, color: "white" }} />
-                      </Avatar>
-                      <Typography
-                        variant="h5"
-                        gutterBottom
-                        sx={{ fontWeight: 600, color: "text.primary" }}
-                      >
-                        {feature.title}
-                      </Typography>
-                      <Typography variant="body1" color="text.secondary">
-                        {feature.description}
-                      </Typography>
-                    </Box>
-                  </Paper>
-                </Grid>
-              );
-            })}
-          </Grid>
-        </Container>
+function SectionTitle({ eyebrow, title, subtitle }) {
+  return (
+    <Box sx={{ textAlign: "center", maxWidth: 640, mx: "auto", mb: { xs: 5, md: 7 } }}>
+      <Typography variant="overline" sx={{ color: tokens.pinkText }}>
+        {eyebrow}
+      </Typography>
+      <Typography variant="h3" component="h2" sx={{ fontSize: { xs: "1.9rem", md: "2.6rem" }, mt: 1 }}>
+        {title}
+      </Typography>
+      {subtitle && (
+        <Typography color="text.secondary" sx={{ mt: 2, fontSize: { md: "1.1rem" } }}>
+          {subtitle}
+        </Typography>
+      )}
+    </Box>
+  );
+}
 
-        {/* How It Works Section */}
-        <Container id="how-it-works" maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
-          <Typography
-            variant="h3"
-            align="center"
-            sx={{ mb: { xs: 4, md: 6 }, fontWeight: 700, color: "primary.main", fontSize: { xs: '2rem', md: '3rem' } }}
-          >
-            How It Works
-          </Typography>
-          <Grid container spacing={4}>
-            {[
-              {
-                icon: PsychologyIcon,
-                title: "1. Set Your Interests",
-                description: "Add your interests so we can find the best match for you.",
-              },
-              {
-                icon: VideocamIcon,
-                title: "2. Start a Chat",
-                description: "Click the 'Start Chatting' button to get connected with someone new.",
-              },
-              {
-                icon: FavoriteIcon,
-                title: "3. Enjoy the Conversation",
-                description: "Have a great time getting to know someone with shared interests!",
-              },
-            ].map((step, index) => {
-              const IconComponent = step.icon;
-              return (
-                <Grid item xs={12} md={4} key={index}>
-                  <Paper
-                    elevation={3}
-                    sx={{
-                      p: 4,
-                      height: "100%",
-                      borderRadius: 3,
-                      bgcolor: "background.paper",
-                      transition: "transform 0.3s, box-shadow 0.3s",
-                      "&:hover": {
-                        transform: "translateY(-5px)",
-                        boxShadow: "0 8px 20px rgba(233, 30, 99, 0.2)",
-                      },
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        textAlign: "center",
-                      }}
-                    >
-                      <Avatar
-                        sx={{
-                          bgcolor: "secondary.main",
-                          width: 70,
-                          height: 70,
-                          mb: 3,
-                        }}
-                      >
-                        <IconComponent sx={{ fontSize: 40, color: "white" }} />
-                      </Avatar>
-                      <Typography
-                        variant="h5"
-                        gutterBottom
-                        sx={{ fontWeight: 600, color: "text.primary" }}
-                      >
-                        {step.title}
-                      </Typography>
-                      <Typography variant="body1" color="text.secondary">
-                        {step.description}
-                      </Typography>
-                    </Box>
-                  </Paper>
-                </Grid>
-              );
-            })}
-          </Grid>
-        </Container>
+const LandingPage = () => {
+  const online = useOnlineCount();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-        {/* CTA Section */}
+  const go = (mode) => {
+    dispatch(setChatType(mode));
+    navigate("/connection");
+  };
+
+  return (
+    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", overflowX: "hidden" }}>
+      <Header online={online} />
+
+      {/* ------------------------------------------------------------ Hero */}
+      <Box component="main" sx={{ position: "relative" }}>
         <Box
+          aria-hidden
           sx={{
-            py: 10,
-            bgcolor: "background.paper", // Dark paper
-            textAlign: "center",
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(60% 50% at 75% 30%, rgba(124,58,237,0.18) 0%, transparent 70%), radial-gradient(50% 40% at 15% 20%, rgba(225,29,116,0.16) 0%, transparent 70%)",
           }}
-        >
-          <Container id="cta" maxWidth="md">
-            <Typography
-              variant="h3"
-              gutterBottom
-              sx={{ fontWeight: 700, mb: 3, color: "primary.main", fontSize: { xs: '2rem', md: '3rem' } }}
-            >
-              Ready to Meet New People?
-            </Typography>
-            <Typography variant="h6" sx={{ mb: 4, opacity: 0.8 }}>
-              Join thousands of users connecting right now
-            </Typography>
-            <Link to="/connection">
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                endIcon={<ArrowForwardIcon />}
+        />
+        <FloatingHearts count={10} />
+        <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1, pt: { xs: 5, md: 10 }, pb: { xs: 8, md: 14 } }}>
+          <Grid container spacing={{ xs: 6, md: 8 }} alignItems="center">
+            <Grid item xs={12} md={6} sx={{ textAlign: { xs: "center", md: "left" } }}>
+              <Box
                 sx={{
-                  px: 6,
-                  py: 1.5,
-                  borderRadius: 50,
-                  fontSize: "1.1rem",
-                  textTransform: "none",
-                  fontWeight: 600,
-                  boxShadow: "0 4px 15px rgba(233, 30, 99, 0.4)",
-                  "&:hover": {
-                    transform: "scale(1.05)",
-                  },
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 1,
+                  px: 1.5,
+                  py: 0.5,
+                  mb: 3,
+                  borderRadius: 999,
+                  border: `1px solid ${tokens.borderStrong}`,
+                  bgcolor: "rgba(255,255,255,0.03)",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "text.secondary",
                 }}
               >
-                Start Chatting Now
-              </Button>
-            </Link>
-          </Container>
-        </Box>
-
-        {/* Contact Us Section */}
-        <Box
-          sx={{
-            py: 10,
-            // bgcolor: "background.paper", // Dark paper
-            textAlign: "center",
-          }}
-        >
-          <Container id="contact" maxWidth="md">
-            <Typography
-              variant="h3"
-              gutterBottom
-              sx={{ fontWeight: 700, mb: 3, color: "primary.main", fontSize: { xs: '2rem', md: '3rem' } }}
-            >
-              Contact Us
-            </Typography>
-            <Typography variant="h6" sx={{ mb: 4, opacity: 0.8 }}>
-              Have questions or feedback? We&apos;d love to hear from you!
-            </Typography>
-            <ContactForm />
-          </Container>
-        </Box>
-
-        {/* Footer */}
-        <Box
-          sx={{
-            py: 4,
-            bgcolor: "background.default", // Darkest background
-            borderTop: `1px solid ${darkPinkLoveTheme.palette.divider}`,
-          }}
-        >
-          <Container maxWidth="lg">
-            <Grid
-              container
-              spacing={4}
-              justifyContent="space-between"
-              alignItems="center"
-            >
-              <Grid item>
-                <Typography variant="h6" sx={{ fontWeight: 700, color: "primary.main" }}>
-                  MeshTalk
-                </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mt: 1 }}
-                >
-                  © {new Date().getFullYear()} All rights reserved
-                </Typography>
-              </Grid>
-              <Grid item>
-                <Box sx={{ display: "flex", gap: 2 }}>
-                  <IconButton component="a" href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" color="primary">
-                    <Facebook />
-                  </IconButton>
-                  <IconButton component="a" href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter" color="primary">
-                    <Twitter />
-                  </IconButton>
-                  <IconButton component="a" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" color="primary">
-                    <Instagram />
-                  </IconButton>
+                Free · No sign-up · 18+
+              </Box>
+              <Typography variant="h1" sx={{ fontSize: { xs: "2.6rem", sm: "3.4rem", md: "4.2rem" } }}>
+                Meet someone new,{" "}
+                <Box component="span" sx={gradientText}>
+                  in one tap.
                 </Box>
-              </Grid>
-              <Grid item xs={12}>
-                <Divider sx={{ my: 2 }} />
-                <Box
-                  sx={{
-                    display: "flex",
-                    gap: 3,
-                    justifyContent: "center",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <Typography component={Link} to="/privacy-policy"
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{
-                      cursor: "pointer",
-                      textDecoration: 'none',
-                      "&:hover": { color: "primary.main" },
-                    }}
-                  >
-                    Privacy Policy
-                  </Typography>
-                  <Typography component={Link} to="/terms-of-service"
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{
-                      cursor: "pointer",
-                      textDecoration: 'none',
-                      "&:hover": { color: "primary.main" },
-                    }}
-                  >
-                    Terms of Service
-                  </Typography>
-                  <Typography component={Link} to="/community-guidelines"
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{
-                      cursor: "pointer",
-                      textDecoration: 'none',
-                      "&:hover": { color: "primary.main" },
-                    }}
-                  >
-                    Community Guidelines
-                  </Typography>
-                  <Typography component={Link} to="/contact"
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{
-                      cursor: "pointer",
-                      textDecoration: 'none',
-                      "&:hover": { color: "primary.main" },
-                    }}
-                  >
-                    Contact Us
-                  </Typography>
-                </Box>
-              </Grid>
+              </Typography>
+              <Typography
+                color="text.secondary"
+                sx={{ mt: 3, fontSize: { xs: "1.05rem", md: "1.2rem" }, lineHeight: 1.65, maxWidth: 520, mx: { xs: "auto", md: 0 } }}
+              >
+                Random video or text chat with people who share your interests. No accounts, no swiping,
+                nothing recorded.
+              </Typography>
+
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1.5}
+                sx={{ mt: 4, justifyContent: { xs: "center", md: "flex-start" } }}
+              >
+                <Button size="large" variant="contained" endIcon={<ArrowForwardIcon />} onClick={() => go("video")}>
+                  Start video chat
+                </Button>
+                <Button size="large" variant="outlined" startIcon={<ChatBubbleOutlineIcon />} onClick={() => go("text")}>
+                  Text chat instead
+                </Button>
+              </Stack>
+
+              <Stack
+                direction="row"
+                spacing={{ xs: 2, sm: 3 }}
+                useFlexGap
+                flexWrap="wrap"
+                sx={{ mt: 4, justifyContent: { xs: "center", md: "flex-start" }, color: "text.secondary" }}
+              >
+                {[
+                  [PersonOffOutlinedIcon, "No account needed"],
+                  [LockOutlinedIcon, "Never recorded"],
+                  [FlagOutlinedIcon, "Report & block"],
+                ].map(([Icon, label]) => (
+                  <Box key={label} sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: 14, fontWeight: 600 }}>
+                    <Icon sx={{ fontSize: 18, color: tokens.pinkText }} />
+                    {label}
+                  </Box>
+                ))}
+              </Stack>
+              <Box sx={{ display: { xs: "flex", sm: "none" }, justifyContent: "center", mt: 3 }}>
+                <OnlinePill count={online} />
+              </Box>
             </Grid>
-          </Container>
-        </Box>
+            <Grid item xs={12} md={6}>
+              <HeroMockup />
+            </Grid>
+          </Grid>
+        </Container>
       </Box>
-    </ThemeProvider>
+
+      {/* ---------------------------------------------------- How it works */}
+      <Box id="how-it-works" component="section" sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: 72 }}>
+        <Container maxWidth="lg">
+          <SectionTitle eyebrow="How it works" title="From hello to new friend in seconds" />
+          <Grid container spacing={3}>
+            {STEPS.map((step, i) => (
+              <Grid item xs={12} md={4} key={step.title}>
+                <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
+                  <Box
+                    sx={{
+                      flexShrink: 0,
+                      width: 44,
+                      height: 44,
+                      borderRadius: "14px",
+                      display: "grid",
+                      placeItems: "center",
+                      fontWeight: 800,
+                      background: tokens.gradient,
+                      boxShadow: tokens.glow,
+                    }}
+                  >
+                    {i + 1}
+                  </Box>
+                  <Box>
+                    <Typography variant="h6" component="h3">
+                      {step.title}
+                    </Typography>
+                    <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                      {step.body}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* -------------------------------------------------------- Features */}
+      <Box id="features" component="section" sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: 72 }}>
+        <Container maxWidth="lg">
+          <SectionTitle
+            eyebrow="Why MeshTalk"
+            title="Fun with strangers, without the sketchy parts"
+            subtitle="Built for good conversations: easy to start, easy to leave, and safe by default."
+          />
+          <Grid container spacing={2.5}>
+            {FEATURES.map((f, i) => {
+              const Icon = f.icon;
+              const wide = i === 0 || i === 3;
+              return (
+                <Grid item xs={12} md={wide ? 7 : 5} key={f.title}>
+                  <Box
+                    sx={{
+                      height: "100%",
+                      p: { xs: 3, md: 4 },
+                      borderRadius: 5,
+                      bgcolor: tokens.surface,
+                      border: `1px solid ${tokens.border}`,
+                      transition: "border-color .2s, transform .2s",
+                      "&:hover": { borderColor: tokens.borderStrong, transform: "translateY(-2px)" },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: "14px",
+                        display: "grid",
+                        placeItems: "center",
+                        bgcolor: "rgba(225,29,116,0.14)",
+                        color: tokens.pinkText,
+                        mb: 2.5,
+                      }}
+                    >
+                      <Icon />
+                    </Box>
+                    <Typography variant="h5" component="h3" sx={{ fontSize: "1.3rem" }}>
+                      {f.title}
+                    </Typography>
+                    <Typography color="text.secondary" sx={{ mt: 1, lineHeight: 1.65 }}>
+                      {f.body}
+                    </Typography>
+                    {f.visual && (
+                      <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} sx={{ mt: 2.5 }}>
+                        {f.visual.map((v, j) => (
+                          <Box
+                            key={v}
+                            sx={{
+                              px: 1.5,
+                              py: 0.5,
+                              borderRadius: 999,
+                              fontSize: 13,
+                              fontWeight: 700,
+                              border: `1px solid ${j < 2 ? "transparent" : tokens.borderStrong}`,
+                              background: j < 2 ? tokens.gradient : "transparent",
+                              color: j < 2 ? "#fff" : "text.secondary",
+                            }}
+                          >
+                            {v}
+                          </Box>
+                        ))}
+                      </Stack>
+                    )}
+                  </Box>
+                </Grid>
+              );
+            })}
+          </Grid>
+        </Container>
+      </Box>
+
+      {/* ------------------------------------------------------------- FAQ */}
+      <Box id="faq" component="section" sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: 72 }}>
+        <Container maxWidth="md">
+          <SectionTitle eyebrow="FAQ" title="Questions, answered" />
+          <Box sx={{ borderTop: `1px solid ${tokens.border}` }}>
+            {FAQ.map(({ q, a }) => (
+              <Accordion key={q}>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ py: 1 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: { md: "1.05rem" } }}>{q}</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ pt: 0, pb: 3 }}>
+                  <Typography color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                    {a}
+                  </Typography>
+                </AccordionDetails>
+              </Accordion>
+            ))}
+          </Box>
+        </Container>
+      </Box>
+
+      {/* ------------------------------------------------------- Final CTA */}
+      <Box component="section" sx={{ pb: { xs: 8, md: 12 } }}>
+        <Container maxWidth="lg">
+          <Box
+            sx={{
+              position: "relative",
+              overflow: "hidden",
+              borderRadius: 6,
+              px: { xs: 3, md: 8 },
+              py: { xs: 6, md: 8 },
+              textAlign: "center",
+              background: "linear-gradient(135deg, rgba(225,29,116,0.22) 0%, rgba(124,58,237,0.22) 100%)",
+              border: `1px solid ${tokens.borderStrong}`,
+            }}
+          >
+            <Typography variant="h3" component="h2" sx={{ fontSize: { xs: "1.9rem", md: "2.6rem" } }}>
+              Your next great conversation is one tap away.
+            </Typography>
+            <Typography color="text.secondary" sx={{ mt: 2, mb: 4 }}>
+              No sign-up. Works in your browser on phone and desktop.
+            </Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "center", alignItems: "center" }}>
+              <Button size="large" variant="contained" endIcon={<ArrowForwardIcon />} onClick={() => go("video")}>
+                Start chatting
+              </Button>
+              <OnlinePill count={online} />
+            </Stack>
+          </Box>
+        </Container>
+      </Box>
+
+      {/* ---------------------------------------------------------- Footer */}
+      <Box component="footer" sx={{ borderTop: `1px solid ${tokens.border}`, py: 5 }}>
+        <Container
+          maxWidth="lg"
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", md: "row" },
+            alignItems: { xs: "flex-start", md: "center" },
+            gap: 3,
+          }}
+        >
+          <Box>
+            <Brand size={30} />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              © {new Date().getFullYear()} MeshTalk · For adults 18+
+            </Typography>
+          </Box>
+          <Box sx={{ flex: 1 }} />
+          <Stack direction="row" useFlexGap flexWrap="wrap" spacing={{ xs: 2, md: 3 }}>
+            {[
+              ["Privacy", "/privacy-policy"],
+              ["Terms", "/terms-of-service"],
+              ["Community Guidelines", "/community-guidelines"],
+              ["Contact", "/contact"],
+            ].map(([label, to]) => (
+              <Typography
+                key={to}
+                component={Link}
+                to={to}
+                variant="body2"
+                sx={{ color: "text.secondary", textDecoration: "none", fontWeight: 600, "&:hover": { color: "text.primary" } }}
+              >
+                {label}
+              </Typography>
+            ))}
+          </Stack>
+        </Container>
+      </Box>
+    </Box>
   );
 };
 

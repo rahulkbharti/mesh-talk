@@ -15,8 +15,8 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
 const Loading = () => (
-  <Box sx={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", bgcolor: "#121212" }}>
-    <CircularProgress sx={{ color: "#E91E63" }} />
+  <Box sx={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", bgcolor: "background.default" }}>
+    <CircularProgress color="primary" size={28} />
   </Box>
 );
 

@@ -1,25 +1,23 @@
-import { Box, Button, Container, Paper, Typography } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Link } from "react-router-dom";
+import { Box, Typography } from "@mui/material";
 import ContactForm from "../components/ContactForm";
+import { SimplePage } from "../components/LegalPage";
+import { tokens } from "../utils/theme";
 
 const ContactUs = () => (
-  <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: { xs: 4, md: 8 } }}>
-    <Container maxWidth="md">
-      <Button component={Link} to="/" startIcon={<ArrowBackIcon />} sx={{ mb: 2 }}>
-        Back to MeshTalk
-      </Button>
-      <Paper sx={{ p: { xs: 3, md: 4 }, borderRadius: 3 }}>
-        <Typography variant="h3" component="h1" gutterBottom sx={{ fontWeight: 700 }}>
-          Contact Us
-        </Typography>
-        <Typography variant="h6" sx={{ mb: 2, opacity: 0.8 }}>
-          Have questions or feedback? We&apos;d love to hear from you!
-        </Typography>
-        <ContactForm />
-      </Paper>
-    </Container>
-  </Box>
+  <SimplePage>
+    <Box sx={{ maxWidth: 640 }}>
+      <Typography variant="overline" sx={{ color: tokens.pinkText }}>
+        Contact
+      </Typography>
+      <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "2.2rem", md: "3rem" }, mt: 1 }}>
+        We&apos;d love to hear from you
+      </Typography>
+      <Typography color="text.secondary" sx={{ mt: 2, mb: 4, fontSize: "1.1rem" }}>
+        Found a bug, have an idea, or need help? Send us a note.
+      </Typography>
+      <ContactForm />
+    </Box>
+  </SimplePage>
 );
 
 export default ContactUs;

@@ -15,11 +15,11 @@ const ContactForm = () => {
 
   if (!CONTACT_EMAIL) {
     return (
-      <Box sx={{ textAlign: "center", mt: 2 }}>
+      <Box sx={{ mt: 2, p: 3, borderRadius: 5, border: "1px solid rgba(255,255,255,0.08)", bgcolor: "background.paper" }}>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
           Bug reports, ideas and questions are welcome on our feedback page.
         </Typography>
-        <Button variant="contained" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" sx={{ borderRadius: 50, px: 4 }}>
+        <Button variant="contained" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
           Send feedback
         </Button>
       </Box>
@@ -69,7 +69,8 @@ const ContactForm = () => {
         type="submit"
         fullWidth
         variant="contained"
-        sx={{ mt: 3, mb: 2, py: 1.5, fontSize: "1.1rem", fontWeight: 600, borderRadius: 50 }}
+        size="large"
+        sx={{ mt: 3, mb: 2 }}
       >
         Send Message
       </Button>

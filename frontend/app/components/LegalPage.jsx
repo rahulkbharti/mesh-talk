@@ -1,42 +1,62 @@
-import { Box, Button, Container, Paper, Typography } from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Box, Button, Container, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
+import Brand from "./Brand";
+import { tokens } from "../utils/theme";
+
+/** Header + narrow reading column shared by the policy and contact pages. */
+export const SimplePage = ({ children }) => (
+  <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
+    <Box component="header" sx={{ borderBottom: `1px solid ${tokens.border}` }}>
+      <Container maxWidth="md" sx={{ display: "flex", alignItems: "center", height: 68 }}>
+        <Brand size={32} />
+        <Box sx={{ flex: 1 }} />
+        <Button component={Link} to="/connection" variant="contained" size="small" sx={{ minHeight: 38 }}>
+          Start chatting
+        </Button>
+      </Container>
+    </Box>
+    <Container component="main" maxWidth="md" sx={{ py: { xs: 5, md: 8 } }}>
+      {children}
+    </Container>
+  </Box>
+);
 
 /**
- * Shared layout for policy pages.
  * @param {{ title: string, effective: string, intro?: React.ReactNode, sections: {heading: string, body: React.ReactNode}[] }} props
  */
 const LegalPage = ({ title, effective, intro, sections }) => (
-  <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: { xs: 4, md: 8 } }}>
-    <Container maxWidth="md">
-      <Button component={Link} to="/" startIcon={<ArrowBackIcon />} sx={{ mb: 2 }}>
-        Back to MeshTalk
-      </Button>
-      <Paper sx={{ p: { xs: 3, md: 4 }, borderRadius: 3 }}>
-        <Typography variant="h3" component="h1" gutterBottom sx={{ fontWeight: 700 }}>
-          {title}
+  <SimplePage>
+    <Box sx={{ maxWidth: 720 }}>
+      <Typography variant="overline" sx={{ color: tokens.pinkText }}>
+        Effective {effective}
+      </Typography>
+      <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "2.2rem", md: "3rem" }, mt: 1 }}>
+        {title}
+      </Typography>
+      {intro && (
+        <Typography color="text.secondary" sx={{ mt: 2, fontSize: "1.1rem", lineHeight: 1.7 }}>
+          {intro}
         </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Effective {effective}
-        </Typography>
-        {intro && (
-          <Typography variant="body1" sx={{ mt: 2 }}>
-            {intro}
+      )}
+      {sections.map(({ heading, body }, i) => (
+        <Box key={heading} component="section" sx={{ mt: 5 }}>
+          <Typography variant="h5" component="h2" sx={{ fontSize: "1.25rem" }}>
+            <Box component="span" sx={{ color: tokens.pinkText, mr: 1 }}>
+              {String(i + 1).padStart(2, "0")}
+            </Box>
+            {heading}
           </Typography>
-        )}
-        {sections.map(({ heading, body }, i) => (
-          <Box key={heading} component="section" sx={{ mt: 4 }}>
-            <Typography variant="h5" component="h2" gutterBottom>
-              {i + 1}. {heading}
-            </Typography>
-            <Typography variant="body1" component="div" sx={{ "& li": { mb: 0.5 } }}>
-              {body}
-            </Typography>
-          </Box>
-        ))}
-      </Paper>
-    </Container>
-  </Box>
+          <Typography
+            component="div"
+            color="text.secondary"
+            sx={{ mt: 1.5, lineHeight: 1.75, "& ul": { pl: 2.5, my: 0 }, "& li": { mb: 1 }, "& strong": { color: "text.primary" } }}
+          >
+            {body}
+          </Typography>
+        </Box>
+      ))}
+    </Box>
+  </SimplePage>
 );
 
 export default LegalPage;
