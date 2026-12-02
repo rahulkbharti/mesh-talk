@@ -23,7 +23,7 @@ The deployment workflow is defined in `.github/workflows/deploy.yml` and include
 ### 3. Vite Configuration
 The `frontend/vite.config.js` is configured with:
 ```javascript
-base: '/real-time-video-chat/' // Matches the repository name
+base: '/mesh-talk/' // Matches the repository name
 ```
 
 This ensures all assets are properly referenced when deployed to the GitHub Pages subdirectory.
@@ -42,7 +42,7 @@ The workflow also runs automatically when code is pushed to the `main` branch.
 ## Access the Deployed App
 
 Once deployed, the app will be available at:
-`https://rahulkbharti.github.io/real-time-video-chat/`
+`https://rahulkbharti.github.io/mesh-talk/`
 
 ## Troubleshooting
 

@@ -1,90 +1,91 @@
-# Real-Time Video Chat App
+# MeshTalk
 
-A web application enabling real-time video chat between users. The project is divided into frontend and backend components, leveraging modern technologies for seamless communication.
-
-## Screen Output
-
-Below is a sample screenshot of the application's video chat interface:
+Random one-to-one **video or text chat** with strangers, matched by shared interests.
 
 ![Video Chat Screenshot](./assets/screenshot.png)
 
-The interface displays local and remote video streams, along with controls for muting, ending calls, and toggling video.
+- **Interest matching with fallback.** You are paired with whoever shares the most interests. If nobody matches within a few seconds (`INTEREST_WAIT_MS`), you are paired with anyone, so nobody waits forever.
+- **Video or text mode.** Text mode needs no camera.
+- **Peer-to-peer.** Video, audio and chat messages go directly between browsers over WebRTC. The server only does matchmaking and signaling.
+- **Safety basics.** 18+ confirmation, a report button (ends the chat, blocks the pair, auto-bans after repeated reports from different people), rate limits, and per-IP connection caps.
+- **Quality of life.** Typing indicator, `Esc` for the next person, interests and mode remembered between visits, installable PWA.
 
-## Tech Stack
+## Tech stack
 
-- **Frontend:** React, WebRTC, Socket.io-client, CSS
-- **Backend:** Node.js, Express, Socket.io
-
-## Project Structure
+| Part     | Stack                                                                   |
+| -------- | ----------------------------------------------------------------------- |
+| Frontend | React 19, Vite, MUI, Redux Toolkit, Socket.IO client, WebRTC             |
+| Backend  | Node.js 22.18+ (TypeScript, run natively), Express, Socket.IO           |
 
 ```
-real-time-video-chat-app/
-├── backend/
-├── frontend/
-└── README.md
+backend/
+  src/server.ts       entry: config, graceful shutdown
+  src/app.ts          HTTP routes + Socket.IO protocol
+  src/matchmaker.ts   queue + pairing rules (pure, unit tested)
+  src/moderation.ts   reports and temporary bans (hashed IPs)
+  src/iceServers.ts   STUN/TURN config (Cloudflare, coturn, static)
+  test/               unit + Socket.IO integration tests
+frontend/app/
+  hooks/useWebRTC.jsx      matchmaking + peer connection state machine
+  hooks/useMediaDevice.jsx camera/mic with friendly errors
+  pages/ConnectionPage.jsx the chat screen
 ```
 
-## How to Use
+## Local development
 
-1. **Clone the repository:**
+Requires Node.js **22.18 or newer** (the backend runs TypeScript directly).
 
-   ```bash
-   git clone https://github.com/rahulkbharti/real-time-video-chat.git
-   cd real-time-video-chat-app
-   ```
+```bash
+# backend: http://localhost:3000
+cd backend
+npm install
+npm run dev          # restarts on change
+npm test             # unit + integration tests
+npm run typecheck
 
-2. **Install dependencies:**
+# frontend: http://localhost:5173/mesh-talk/
+cd frontend
+npm install
+npm run dev
+npm run lint
+```
 
-   - Backend:
-     ```bash
-     cd backend
-     npm install
-     ```
-   - Frontend:
-     ```bash
-     cd frontend
-     npm install
-     ```
+The frontend reads the backend URL from `VITE_BACKEND` (`frontend/.env.development` points at `http://localhost:3000`). To test a match locally, open the app in two browser windows (or one normal and one private window).
 
-3. **Start the develompment servers:**
+## Configuration
 
-   - Backend:
-     ```bash
-     npm run dev
-     ```
-   - Frontend:
-     ```bash
-     npm run dev
-     ```
+All backend settings are environment variables. They are documented in [`backend/.env.example`](backend/.env.example). The ones that matter in production:
 
-4. **Access the app:**  
-   Open your browser and navigate to `http://localhost:5173/`.
+| Variable                     | Why                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `CORS_ORIGINS`               | Your frontend origin, e.g. `https://rahulkbharti.github.io`                                   |
+| `TRUST_PROXY`                | `true` behind Render/Fly/Nginx so bans and limits see real client IPs                        |
+| `IP_HASH_SALT`               | Keeps bans stable across restarts                                                            |
+| `CLOUDFLARE_TURN_KEY_ID` / `CLOUDFLARE_TURN_API_TOKEN` (or `TURN_URLS` + `TURN_SECRET`) | **TURN relay.** Without it, roughly 10-25% of calls (more on mobile data) cannot connect. |
 
----
+Frontend: `VITE_BACKEND` (required), plus optional `VITE_CONTACT_EMAIL` and `VITE_FEEDBACK_URL` (see `frontend/.env.example`).
 
-## Contribution Guidelines
+## Deployment
 
-### Frontend
+- **Frontend:** pushed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+- **Backend:** any Node host. Build command `npm ci && npm run build`, start command `npm start` (runs `dist/server.js`). Health check: `GET /healthz`.
+- **CI:** `.github/workflows/ci.yml` typechecks, tests and builds the backend, and lints and builds the frontend on every push and PR.
 
-- All frontend code is in the `frontend/` directory.
-- Use React functional components and hooks.
-- Follow existing code style and naming conventions.
-- Submit pull requests with clear descriptions.
+Free hosting tiers sleep when idle, so the first visitor waits 20-50 seconds. The landing page pings `/api/stats` to start waking the server early, but an always-on instance gives a much better first impression.
 
-### Backend
+### Scaling note
 
-- All backend code is in the `backend/` directory.
-- Use Express for API endpoints and Socket.io for real-time communication.
-- Write modular and well-documented code.
-- Add tests where applicable.
+Matchmaking, bans and rate limits live in one process's memory. That handles a few thousand concurrent users on one instance. Running more than one instance needs Redis (Socket.IO Redis adapter plus a shared queue and ban store).
 
----
+## Socket protocol
 
-## Issues & Support
+| Client → server       | Server → client                                                            |
+| --------------------- | -------------------------------------------------------------------------- |
+| `find(profile)`       | `searching`, `matched {role, partner, commonInterests, iceServers}`        |
+| `cancel`, `leave`     | `partner-left {reason}`                                                    |
+| `signal {type, data}` | `signal {type, data}` (relayed to your partner only)                       |
+| `report {reason}`     | `reported`, `banned {until}`, `stats {online, searching, chatting}`        |
 
-- Report bugs or request features via GitHub Issues.
-- For major changes, open an issue first to discuss your ideas.
+## License
 
----
-
-**Happy Coding!**
+MIT

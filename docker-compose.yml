@@ -1,33 +1,29 @@
-version: "3.8"
-
+# Local production-like stack:  docker compose up --build
+# App:     http://localhost:8000/mesh-talk/
+# Backend: http://localhost:3000/healthz
 services:
   backend:
     build:
       context: ./backend
     ports:
       - "3000:3000"
-    # environment:
-    #   - MONGO_URI=mongodb://mongo:27017/mydb
-    # depends_on:
-    #   - mongo
-    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGINS: http://localhost:8000
+      # Not behind a proxy locally, so use the socket's address for IP limits/bans.
+      TRUST_PROXY: "false"
+      # Add TURN settings here (see backend/.env.example) for reliable connections.
+    restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
+      args:
+        VITE_BACKEND: http://localhost:3000
     ports:
       - "8000:80"
     depends_on:
-      - backend
-    restart: always
-
-  # mongo:
-  #   image: mongo:latest
-  #   ports:
-  #     - "27017:27017"
-  #   volumes:
-  #     - mongo-data:/data/db
-  #   restart: always
-
-volumes:
-  mongo-data:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
