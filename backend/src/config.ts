@@ -11,6 +11,8 @@ export type Config = {
 
   /** How long a user with interests waits for an interest match before being matched with anyone. */
   interestWaitMs: number;
+  /** For this long after a chat ends, the same two people are only re-matched if nobody else is around. */
+  rematchCooldownMs: number;
   /** How often waiting users are re-checked for a match. */
   matchSweepMs: number;
   /** How often the online count is pushed to clients (only sent when it changes). */
@@ -77,6 +79,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     logLevel: ["debug", "info", "warn", "error"].includes(logLevel) ? logLevel : "info",
 
     interestWaitMs: int(env.INTEREST_WAIT_MS, 8_000),
+    rematchCooldownMs: int(env.REMATCH_COOLDOWN_MS, 2 * 60 * 1000),
     matchSweepMs: int(env.MATCH_SWEEP_MS, 1_000),
     statsIntervalMs: int(env.STATS_INTERVAL_MS, 3_000),
 

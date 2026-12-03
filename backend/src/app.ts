@@ -96,7 +96,10 @@ export function createApp(config: Config, logger: Logger): App {
     serveClient: false,
   });
 
-  const matchmaker = new Matchmaker({ interestWaitMs: config.interestWaitMs });
+  const matchmaker = new Matchmaker({
+    interestWaitMs: config.interestWaitMs,
+    rematchCooldownMs: config.rematchCooldownMs,
+  });
   const moderation = new Moderation({
     banThreshold: config.reportBanThreshold,
     windowMs: config.reportWindowMs,

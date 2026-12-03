@@ -84,12 +84,18 @@ export function InterestsDialog({ open, onClose }) {
     setDraft("");
   };
 
+  // Typing an interest and tapping Done (without Add) should still save it.
+  const close = () => {
+    if (draft.trim()) add(draft);
+    onClose();
+  };
+
   const suggestions = SUGGESTED_INTERESTS.filter((s) => !interests.includes(s));
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       fullWidth
       maxWidth="sm"
       fullScreen={fullScreen}
@@ -151,7 +157,7 @@ export function InterestsDialog({ open, onClose }) {
         )}
       </DialogContent>
       <DialogActions sx={{ p: 3, pt: 2 }}>
-        <Button onClick={onClose} variant="contained" startIcon={<CheckRoundedIcon />} fullWidth={fullScreen}>
+        <Button onClick={close} variant="contained" startIcon={<CheckRoundedIcon />} fullWidth={fullScreen}>
           Done
         </Button>
       </DialogActions>

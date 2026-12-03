@@ -1,3 +1,4 @@
+import { interestKey } from "./interests.ts";
 import type { ChatType, Profile } from "./validation.ts";
 
 export type Match = {
@@ -11,15 +12,34 @@ export type Match = {
 type Waiting = {
   id: string;
   profile: Profile;
-  interestSet: Set<string>;
+  /** Match key (see `interestKey`) -> the wording the user typed. */
+  interests: Map<string, string>;
   joinedAt: number;
 };
 
 export type MatchmakerOptions = {
   /** After this long, a user with interests can be matched with anyone. */
   interestWaitMs: number;
+  /** For this long after a chat ends, the two people are only re-matched if nobody else is around. */
+  rematchCooldownMs?: number;
   now?: () => number;
 };
+
+const DEFAULT_REMATCH_COOLDOWN_MS = 2 * 60 * 1000;
+
+type Candidate = {
+  entry: Waiting;
+  common: string[];
+  /** When this pair's last chat ended, or -Infinity if they haven't met recently. */
+  metAt: number;
+};
+
+/** Someone new beats a recent partner, then more shared interests, then the longest wait. */
+function isBetter(a: Candidate, b: Candidate): boolean {
+  if (a.metAt !== b.metAt) return a.metAt < b.metAt;
+  if (a.common.length !== b.common.length) return a.common.length > b.common.length;
+  return a.entry.joinedAt < b.entry.joinedAt;
+}
 
 /**
  * In-memory matchmaking queue and pairing table.
@@ -27,8 +47,13 @@ export type MatchmakerOptions = {
  * Matching rules, in priority order:
  *  1. Same chat type (video users never meet text users).
  *  2. Never pair two people where either has blocked/reported the other.
- *  3. Prefer the candidate with the most shared interests (ties: longest wait).
- *  4. With no shared interests, pair only when both are "open to anyone": they
+ *  3. Two people whose chat ended less than `rematchCooldownMs` ago are only
+ *     paired again once both have waited `interestWaitMs` and nobody else fits.
+ *     Otherwise pressing "Next" keeps landing you on the same person.
+ *  4. Prefer the candidate with the most shared interests (ties: longest wait).
+ *     Interests are compared by `interestKey`, so "K-Pop" matches "kpop" and
+ *     "movies" matches "films".
+ *  5. With no shared interests, pair only when both are "open to anyone": they
  *     either listed no interests or have waited at least `interestWaitMs`.
  *     This is the Omegle-style fallback that stops people with niche interests
  *     from waiting forever.
@@ -40,11 +65,15 @@ export class Matchmaker {
   private readonly queue = new Map<string, Waiting>();
   private readonly partners = new Map<string, string>();
   private readonly blocked = new Map<string, Set<string>>();
+  /** id -> (former partner id -> when their chat ended). */
+  private readonly recentlyMet = new Map<string, Map<string, number>>();
   private readonly interestWaitMs: number;
+  private readonly rematchCooldownMs: number;
   private readonly now: () => number;
 
   constructor(options: MatchmakerOptions) {
     this.interestWaitMs = options.interestWaitMs;
+    this.rematchCooldownMs = options.rematchCooldownMs ?? DEFAULT_REMATCH_COOLDOWN_MS;
     this.now = options.now ?? Date.now;
   }
 
@@ -53,12 +82,12 @@ export class Matchmaker {
     if (this.partners.has(id)) {
       throw new Error(`enqueue: ${id} is still paired; call endPair first`);
     }
-    const entry: Waiting = {
-      id,
-      profile,
-      interestSet: new Set(profile.interests),
-      joinedAt: this.now(),
-    };
+    const interests = new Map<string, string>();
+    for (const label of profile.interests) {
+      const key = interestKey(label);
+      if (!interests.has(key)) interests.set(key, label); // "movie" + "movies" count once
+    }
+    const entry: Waiting = { id, profile, interests, joinedAt: this.now() };
     this.queue.set(id, entry);
     return this.tryMatch(entry);
   }
@@ -82,6 +111,7 @@ export class Matchmaker {
     if (partner === undefined) return undefined;
     this.partners.delete(id);
     this.partners.delete(partner);
+    this.rememberMeeting(id, partner);
     return partner;
   }
 
@@ -101,6 +131,11 @@ export class Matchmaker {
     if (theirBlocks) {
       for (const other of theirBlocks) this.blocked.get(other)?.delete(id);
       this.blocked.delete(id);
+    }
+    const theirMeetings = this.recentlyMet.get(id);
+    if (theirMeetings) {
+      for (const other of theirMeetings.keys()) this.recentlyMet.get(other)?.delete(id);
+      this.recentlyMet.delete(id);
     }
     return partner;
   }
@@ -133,34 +168,31 @@ export class Matchmaker {
   }
 
   private tryMatch(seeker: Waiting): Match | null {
-    let best: Waiting | null = null;
-    let bestCommon: string[] = [];
+    let best: Candidate | null = null;
 
-    for (const candidate of this.queue.values()) {
-      if (!this.compatible(seeker, candidate)) continue;
+    for (const entry of this.queue.values()) {
+      if (!this.compatible(seeker, entry)) continue;
 
-      const common = this.commonInterests(seeker, candidate);
-      if (common.length === 0 && !(this.isOpenToAnyone(seeker) && this.isOpenToAnyone(candidate))) {
+      const metAt = this.metRecentlyAt(seeker.id, entry.id);
+      if (metAt !== undefined && !(this.waitedOut(seeker) && this.waitedOut(entry))) continue;
+
+      const common = this.commonInterests(seeker, entry);
+      if (common.length === 0 && !(this.isOpenToAnyone(seeker) && this.isOpenToAnyone(entry))) {
         continue;
       }
 
-      const better =
-        best === null ||
-        common.length > bestCommon.length ||
-        (common.length === bestCommon.length && candidate.joinedAt < best.joinedAt);
-      if (better) {
-        best = candidate;
-        bestCommon = common;
-      }
+      const candidate: Candidate = { entry, common, metAt: metAt ?? -Infinity };
+      if (best === null || isBetter(candidate, best)) best = candidate;
     }
 
     if (!best) return null;
 
+    const partner = best.entry;
     this.queue.delete(seeker.id);
-    this.queue.delete(best.id);
-    this.partners.set(seeker.id, best.id);
-    this.partners.set(best.id, seeker.id);
-    return { caller: seeker.id, callee: best.id, commonInterests: bestCommon };
+    this.queue.delete(partner.id);
+    this.partners.set(seeker.id, partner.id);
+    this.partners.set(partner.id, seeker.id);
+    return { caller: seeker.id, callee: partner.id, commonInterests: best.common };
   }
 
   private compatible(a: Waiting, b: Waiting): boolean {
@@ -171,14 +203,41 @@ export class Matchmaker {
     );
   }
 
-  private isOpenToAnyone(entry: Waiting): boolean {
-    return entry.interestSet.size === 0 || this.now() - entry.joinedAt >= this.interestWaitMs;
+  private waitedOut(entry: Waiting): boolean {
+    return this.now() - entry.joinedAt >= this.interestWaitMs;
   }
 
-  private commonInterests(a: Waiting, b: Waiting): string[] {
-    const [small, large] =
-      a.interestSet.size <= b.interestSet.size ? [a, b] : [b, a];
-    return small.profile.interests.filter((i) => large.interestSet.has(i));
+  private isOpenToAnyone(entry: Waiting): boolean {
+    return entry.interests.size === 0 || this.waitedOut(entry);
+  }
+
+  /** Shared interests, in the seeker's order and wording. */
+  private commonInterests(seeker: Waiting, other: Waiting): string[] {
+    const common: string[] = [];
+    for (const [key, label] of seeker.interests) if (other.interests.has(key)) common.push(label);
+    return common;
+  }
+
+  /** When `a` and `b` last finished a chat, if that was within the cooldown. */
+  private metRecentlyAt(a: string, b: string): number | undefined {
+    const at = this.recentlyMet.get(a)?.get(b);
+    return at !== undefined && this.now() - at < this.rematchCooldownMs ? at : undefined;
+  }
+
+  private rememberMeeting(a: string, b: string): void {
+    const at = this.now();
+    for (const [self, other] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      let met = this.recentlyMet.get(self);
+      if (!met) {
+        met = new Map();
+        this.recentlyMet.set(self, met);
+      }
+      for (const [id, when] of met) if (at - when >= this.rematchCooldownMs) met.delete(id);
+      met.set(other, at);
+    }
   }
 
   private blockedSet(id: string): Set<string> {

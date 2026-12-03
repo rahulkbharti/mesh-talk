@@ -6,6 +6,7 @@ import { Moderation } from "../src/moderation.ts";
 import { TokenBucket } from "../src/rateLimiter.ts";
 import { turnRestCredentials } from "../src/iceServers.ts";
 import { clientIp } from "../src/app.ts";
+import { interestKey } from "../src/interests.ts";
 
 test("sanitizeProfile survives garbage input", () => {
   for (const input of [null, undefined, 42, "x", [], { interests: "music" }]) {
@@ -108,4 +109,34 @@ test("clientIp honours proxy headers only when trusted", () => {
   assert.equal(clientIp(headers, "10.0.0.1", true), "203.0.113.5");
   assert.equal(clientIp(headers, "10.0.0.1", false), "10.0.0.1");
   assert.equal(clientIp({ "cf-connecting-ip": "198.51.100.7", ...headers }, "x", true), "198.51.100.7");
+});
+
+test("interestKey treats spelling variants and synonyms as the same interest", () => {
+  const same = [
+    ["K-Pop", "kpop", "k pop"],
+    ["movies", "movie", "Films", "cinema"],
+    ["gaming", "games", "Video Games"],
+    ["coding", "programming"],
+    ["books", "reading"],
+    ["café", "cafe"],
+    ["glasses", "glass"],
+  ];
+  for (const group of same) {
+    const keys = new Set(group.map(interestKey));
+    assert.equal(keys.size, 1, `${group.join(" / ")} -> ${[...keys].join(", ")}`);
+  }
+});
+
+test("interestKey keeps genuinely different interests apart", () => {
+  const different = [
+    ["chess", "chest"],
+    ["c++", "c#", "c"],
+    ["tennis", "tenni"],
+    ["music", "musical"],
+    ["🎮", "🎵"],
+  ];
+  for (const group of different) {
+    const keys = new Set(group.map(interestKey));
+    assert.equal(keys.size, group.length, `${group.join(" / ")} -> ${[...keys].join(", ")}`);
+  }
 });

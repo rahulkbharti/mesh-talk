@@ -4,7 +4,7 @@ Random one-to-one **video or text chat** with strangers, matched by shared inter
 
 ![Video Chat Screenshot](./assets/screenshot.png)
 
-- **Interest matching with fallback.** You are paired with whoever shares the most interests. If nobody matches within a few seconds (`INTEREST_WAIT_MS`), you are paired with anyone, so nobody waits forever.
+- **Interest matching with fallback.** You are paired with whoever shares the most interests. Spelling variants and common synonyms count as the same interest ("K-Pop" = "kpop", "movies" = "films"). If nobody matches within a few seconds (`INTEREST_WAIT_MS`), you are paired with anyone, so nobody waits forever. After a chat ends, the same two people are only paired again if nobody else is around (`REMATCH_COOLDOWN_MS`).
 - **Video or text mode.** Text mode needs no camera.
 - **Peer-to-peer.** Video, audio and chat messages go directly between browsers over WebRTC. The server only does matchmaking and signaling.
 - **Safety basics.** 18+ confirmation, a report button (ends the chat, blocks the pair, auto-bans after repeated reports from different people), rate limits, and per-IP connection caps.

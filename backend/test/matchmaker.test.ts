@@ -9,9 +9,9 @@ const profile = (interests: string[] = [], chatType: Profile["chatType"] = "vide
   chatType,
 });
 
-function setup(interestWaitMs = 8_000) {
+function setup(interestWaitMs = 8_000, rematchCooldownMs = 120_000) {
   let now = 0;
-  const mm = new Matchmaker({ interestWaitMs, now: () => now });
+  const mm = new Matchmaker({ interestWaitMs, rematchCooldownMs, now: () => now });
   return { mm, advance: (ms: number) => (now += ms) };
 }
 
@@ -111,4 +111,73 @@ test("remove() clears queue, pairing and block lists", () => {
   mm.enqueue("waiting", profile());
   assert.equal(mm.remove("waiting"), undefined);
   assert.equal(mm.isWaiting("waiting"), false);
+});
+
+test("interests match across spelling variants and show the seeker's wording", () => {
+  const { mm } = setup();
+  mm.enqueue("a", profile(["kpop", "films"]));
+  const match = mm.enqueue("b", profile(["K-Pop", "movies", "chess"]));
+  assert.equal(match?.callee, "a");
+  assert.deepEqual(match?.commonInterests, ["K-Pop", "movies"]);
+});
+
+test("variants of one interest count once when ranking", () => {
+  const { mm } = setup();
+  mm.enqueue("films", profile(["movie"]));
+  mm.enqueue("two", profile(["music", "chess"]));
+  // Three spellings of one interest must not outrank two different shared interests.
+  const match = mm.enqueue("me", profile(["movie", "movies", "films", "music", "chess"]));
+  assert.equal(match?.callee, "two");
+  assert.deepEqual(match?.commonInterests, ["music", "chess"]);
+});
+
+test("people who just chatted are not re-matched while someone else is around", () => {
+  const { mm, advance } = setup(8_000);
+  mm.enqueue("a", profile(["music"]));
+  mm.enqueue("b", profile(["music"]));
+  mm.endPair("a"); // "Next"
+  mm.enqueue("c", profile(["music"]));
+  advance(1_000);
+  // b would share an interest with both, but a is a recent partner.
+  assert.equal(mm.enqueue("b", profile(["music"]))?.callee, "c");
+});
+
+test("recent partners are re-matched as a last resort once both have waited", () => {
+  const { mm, advance } = setup(8_000);
+  mm.enqueue("a", profile());
+  mm.enqueue("b", profile());
+  mm.endPair("a");
+  assert.equal(mm.enqueue("a", profile()), null);
+  assert.equal(mm.enqueue("b", profile()), null);
+  advance(7_999);
+  assert.deepEqual(mm.sweep(), []);
+  advance(1);
+  assert.equal(mm.sweep().length, 1);
+  assert.equal(mm.partnerOf("a"), "b");
+});
+
+test("the rematch cooldown expires", () => {
+  const { mm, advance } = setup(8_000, 60_000);
+  mm.enqueue("a", profile());
+  mm.enqueue("b", profile());
+  mm.endPair("a");
+  advance(60_000);
+  mm.enqueue("a", profile());
+  assert.equal(mm.enqueue("b", profile())?.callee, "a");
+});
+
+test("among recent partners, the one met longest ago comes first", () => {
+  const { mm, advance } = setup(0); // everyone may fall back to a recent partner at once
+  mm.enqueue("me", profile());
+  mm.enqueue("old", profile());
+  mm.endPair("me"); // met "old" at t=0
+  advance(1_000);
+  mm.enqueue("me", profile());
+  mm.enqueue("mid", profile());
+  mm.endPair("me"); // met "mid" at t=1000
+  mm.block("old", "mid"); // keep them from pairing with each other
+  mm.enqueue("old", profile());
+  mm.enqueue("mid", profile());
+  advance(1);
+  assert.equal(mm.enqueue("me", profile())?.callee, "old");
 });
