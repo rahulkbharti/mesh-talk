@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Badge, Box, Button, IconButton, Typography, useMediaQuery } from "@mui/material";
 import InterestsOutlinedIcon from "@mui/icons-material/InterestsOutlined";
 import { useNavigate } from "react-router-dom";
@@ -54,12 +54,13 @@ const ConnectionPage = () => {
   const [ageConfirmed, setAgeConfirmed] = useState(() => readJSON(AGE_KEY, false) === true);
   const [draft, setDraft] = useState("");
   const [interestsOpen, setInterestsOpen] = useState(false);
+  const interestsAtOpenRef = useRef(null);
   const [reportOpen, setReportOpen] = useState(false);
 
   const media = useMediaDevice(isVideoMode && ageConfirmed);
   const otherTabs = useOtherTabs();
   const rtc = useWebRTC(SOCKET_SERVER, profile, isVideoMode ? media.stream : null);
-  const { status, partner, messages, partnerTyping, next, sendMessage, notifyTyping } = rtc;
+  const { status, partner, messages, partnerTyping, start, next, sendMessage, notifyTyping } = rtc;
   const elapsed = useSearchTimer(status);
 
   const inChat = status === STATUS.CONNECTING || status === STATUS.CONNECTED;
@@ -91,6 +92,20 @@ const ConnectionPage = () => {
     },
     [sendMessage],
   );
+
+  // The server matches on the interests sent when the search started, so if they
+  // changed while searching, search again once the dialog closes.
+  const interestsKey = JSON.stringify(profile.interests);
+  const openInterests = () => {
+    interestsAtOpenRef.current = interestsKey;
+    setInterestsOpen(true);
+  };
+  useEffect(() => {
+    if (interestsOpen || interestsAtOpenRef.current === null) return;
+    const changed = interestsKey !== interestsAtOpenRef.current;
+    interestsAtOpenRef.current = null;
+    if (changed && status === STATUS.SEARCHING) start();
+  }, [interestsOpen, interestsKey, status, start]);
 
   const onDraftChange = (value) => {
     setDraft(value);
@@ -133,11 +148,11 @@ const ConnectionPage = () => {
         <Box sx={{ flex: 1 }} />
         <OnlinePill count={status === STATUS.OFFLINE ? null : rtc.onlineUsers} compact={!isDesktop} />
         {isDesktop ? (
-          <Button variant="outlined" startIcon={<InterestsOutlinedIcon />} onClick={() => setInterestsOpen(true)}>
+          <Button variant="outlined" startIcon={<InterestsOutlinedIcon />} onClick={openInterests}>
             Interests{profile.interests.length ? ` · ${profile.interests.length}` : ""}
           </Button>
         ) : (
-          <IconButton aria-label="Interests" onClick={() => setInterestsOpen(true)} sx={{ border: `1px solid ${tokens.border}` }}>
+          <IconButton aria-label="Interests" onClick={openInterests} sx={{ border: `1px solid ${tokens.border}` }}>
             <Badge badgeContent={profile.interests.length} color="primary">
               <InterestsOutlinedIcon />
             </Badge>
@@ -198,7 +213,7 @@ const ConnectionPage = () => {
             elapsed={elapsed}
             canChangeMode={canChangeMode}
             onModeChange={(mode) => dispatch(setChatType(mode))}
-            onEditInterests={() => setInterestsOpen(true)}
+            onEditInterests={openInterests}
             overlayChat={mobileVideoOverlay ? <MessageList variant="overlay" {...messageListProps} sx={{ flex: "1 1 auto" }} /> : null}
           />
 
