@@ -283,12 +283,16 @@ export function MessageList({ messages, partner, partnerTyping, status, onSend, 
 }
 
 export function MessageInput({ value, onChange, onSubmit, disabled, sx }) {
+  const inputRef = useRef(null);
+
   return (
     <Box
       component="form"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
+        // Keep the field focused so the mobile keyboard stays open after sending.
+        inputRef.current?.focus();
       }}
       sx={{ display: "flex", gap: 1, alignItems: "center", ...sx }}
     >
@@ -297,6 +301,7 @@ export function MessageInput({ value, onChange, onSubmit, disabled, sx }) {
         size="small"
         autoComplete="off"
         disabled={disabled}
+        inputRef={inputRef}
         placeholder={disabled ? "Connect to start chatting" : "Type a message..."}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -307,6 +312,8 @@ export function MessageInput({ value, onChange, onSubmit, disabled, sx }) {
         type="submit"
         disabled={disabled || !value.trim()}
         aria-label="Send message"
+        // Tapping the button would otherwise take focus from the field and close the keyboard.
+        onMouseDown={(e) => e.preventDefault()}
         sx={{
           width: 46,
           height: 46,
