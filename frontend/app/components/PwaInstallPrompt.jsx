@@ -69,11 +69,11 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
             py: 0.6,
             fontWeight: 600,
             fontSize: "0.85rem",
-            background: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
-            boxShadow: "0 4px 14px rgba(236, 72, 153, 0.4)",
+            background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)",
+            boxShadow: "0 4px 14px rgba(99, 102, 241, 0.4)",
             "&:hover": {
-              background: "linear-gradient(135deg, #db2777 0%, #7c3aed 100%)",
-              boxShadow: "0 6px 20px rgba(236, 72, 153, 0.6)",
+              background: "linear-gradient(135deg, #4338CA 0%, #6D28D9 100%)",
+              boxShadow: "0 6px 20px rgba(99, 102, 241, 0.6)",
               transform: "translateY(-1px)",
             },
             transition: "all 0.2s ease-in-out",
@@ -99,7 +99,7 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
         >
           <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", pb: 1 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <PhoneIphoneIcon sx={{ color: "#ec4899" }} />
+              <PhoneIphoneIcon sx={{ color: "#A5B4FC" }} />
               <Typography variant="h6" fontWeight="bold">Install on iPhone / iPad</Typography>
             </Box>
             <IconButton size="small" onClick={() => setShowIosPrompt(false)} sx={{ color: "grey.400" }}>
@@ -112,19 +112,19 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
             </Typography>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <Avatar sx={{ bgcolor: "rgba(236, 72, 153, 0.2)", color: "#ec4899", width: 32, height: 32, fontSize: "0.9rem" }}>1</Avatar>
+                <Avatar sx={{ bgcolor: "rgba(99, 102, 241, 0.2)", color: "#A5B4FC", width: 32, height: 32, fontSize: "0.9rem" }}>1</Avatar>
                 <Typography variant="body2">
                   Tap the <strong>Share</strong> button <IosShareIcon fontSize="small" sx={{ verticalAlign: "middle", mx: 0.5 }} /> in Safari.
                 </Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <Avatar sx={{ bgcolor: "rgba(236, 72, 153, 0.2)", color: "#ec4899", width: 32, height: 32, fontSize: "0.9rem" }}>2</Avatar>
+                <Avatar sx={{ bgcolor: "rgba(99, 102, 241, 0.2)", color: "#A5B4FC", width: 32, height: 32, fontSize: "0.9rem" }}>2</Avatar>
                 <Typography variant="body2">
                   Scroll down and tap <strong>Add to Home Screen</strong> <AddBoxIcon fontSize="small" sx={{ verticalAlign: "middle", mx: 0.5 }} />.
                 </Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <Avatar sx={{ bgcolor: "rgba(236, 72, 153, 0.2)", color: "#ec4899", width: 32, height: 32, fontSize: "0.9rem" }}>3</Avatar>
+                <Avatar sx={{ bgcolor: "rgba(99, 102, 241, 0.2)", color: "#A5B4FC", width: 32, height: 32, fontSize: "0.9rem" }}>3</Avatar>
                 <Typography variant="body2">
                   Tap <strong>Add</strong> in the top-right corner to finish!
                 </Typography>
@@ -137,9 +137,9 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
               variant="contained"
               onClick={() => setShowIosPrompt(false)}
               sx={{
-                bgcolor: "#ec4899",
+                bgcolor: "#A5B4FC",
                 borderRadius: "10px",
-                "&:hover": { bgcolor: "#db2777" },
+                "&:hover": { bgcolor: "#4338CA" },
                 textTransform: "none",
                 fontWeight: "bold",
               }}
@@ -171,8 +171,8 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
             borderRadius: "16px",
             bgcolor: "rgba(26, 26, 36, 0.95)",
             backdropFilter: "blur(12px)",
-            border: "1px solid rgba(236, 72, 153, 0.3)",
-            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(236, 72, 153, 0.2)",
+            border: "1px solid rgba(99, 102, 241, 0.3)",
+            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.2)",
             display: "flex",
             alignItems: "center",
             gap: 2,
@@ -204,9 +204,9 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
                 fontWeight: 600,
                 fontSize: "0.8rem",
                 px: 1.5,
-                background: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
+                background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)",
                 "&:hover": {
-                  background: "linear-gradient(135deg, #db2777 0%, #7c3aed 100%)",
+                  background: "linear-gradient(135deg, #4338CA 0%, #6D28D9 100%)",
                 },
               }}
             >
@@ -236,7 +236,7 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
       >
         <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", pb: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <PhoneIphoneIcon sx={{ color: "#ec4899" }} />
+            <PhoneIphoneIcon sx={{ color: "#A5B4FC" }} />
             <Typography variant="h6" fontWeight="bold">Install on iPhone / iPad</Typography>
           </Box>
           <IconButton size="small" onClick={() => setShowIosPrompt(false)} sx={{ color: "grey.400" }}>
@@ -249,19 +249,19 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
           </Typography>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Avatar sx={{ bgcolor: "rgba(236, 72, 153, 0.2)", color: "#ec4899", width: 32, height: 32, fontSize: "0.9rem" }}>1</Avatar>
+              <Avatar sx={{ bgcolor: "rgba(99, 102, 241, 0.2)", color: "#A5B4FC", width: 32, height: 32, fontSize: "0.9rem" }}>1</Avatar>
               <Typography variant="body2">
                 Tap the <strong>Share</strong> button <IosShareIcon fontSize="small" sx={{ verticalAlign: "middle", mx: 0.5 }} /> in Safari.
               </Typography>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Avatar sx={{ bgcolor: "rgba(236, 72, 153, 0.2)", color: "#ec4899", width: 32, height: 32, fontSize: "0.9rem" }}>2</Avatar>
+              <Avatar sx={{ bgcolor: "rgba(99, 102, 241, 0.2)", color: "#A5B4FC", width: 32, height: 32, fontSize: "0.9rem" }}>2</Avatar>
               <Typography variant="body2">
                 Scroll down and tap <strong>Add to Home Screen</strong> <AddBoxIcon fontSize="small" sx={{ verticalAlign: "middle", mx: 0.5 }} />.
               </Typography>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Avatar sx={{ bgcolor: "rgba(236, 72, 153, 0.2)", color: "#ec4899", width: 32, height: 32, fontSize: "0.9rem" }}>3</Avatar>
+              <Avatar sx={{ bgcolor: "rgba(99, 102, 241, 0.2)", color: "#A5B4FC", width: 32, height: 32, fontSize: "0.9rem" }}>3</Avatar>
               <Typography variant="body2">
                 Tap <strong>Add</strong> in the top-right corner to finish!
               </Typography>
@@ -274,9 +274,9 @@ const PwaInstallPrompt = ({ variant = "banner" }) => {
             variant="contained"
             onClick={() => setShowIosPrompt(false)}
             sx={{
-              bgcolor: "#ec4899",
+              bgcolor: "#A5B4FC",
               borderRadius: "10px",
-              "&:hover": { bgcolor: "#db2777" },
+              "&:hover": { bgcolor: "#4338CA" },
               textTransform: "none",
               fontWeight: "bold",
             }}

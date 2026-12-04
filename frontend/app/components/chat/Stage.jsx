@@ -5,7 +5,7 @@ import BlockIcon from "@mui/icons-material/Block";
 import VideocamOffOutlinedIcon from "@mui/icons-material/VideocamOffOutlined";
 import VideocamOutlinedIcon from "@mui/icons-material/VideocamOutlined";
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
-import PulseHeart from "../PulseHeart";
+import PulseMark from "../PulseMark";
 import { STATUS } from "../../hooks/useWebRTC";
 import { tokens } from "../../utils/theme";
 import { NameAvatar } from "./parts";
@@ -166,8 +166,8 @@ export default function Stage({
         borderRadius: { xs: 5, md: 6 },
         bgcolor: tokens.surface,
         background: "radial-gradient(120% 90% at 50% 0%, #241a31 0%, #15121b 60%, #110e16 100%)",
-        border: `1px solid ${connected ? "rgba(225,29,116,0.45)" : tokens.border}`,
-        boxShadow: connected ? "0 0 0 4px rgba(225,29,116,0.08)" : "none",
+        border: `1px solid ${connected ? "rgba(99, 102, 241, 0.55)" : tokens.border}`,
+        boxShadow: connected ? "0 0 0 4px rgba(99, 102, 241, 0.12)" : "none",
         transition: "border-color .3s, box-shadow .3s",
         ...sx,
       }}
@@ -280,7 +280,7 @@ export default function Stage({
           ) : connected && partner ? (
             <NameAvatar name={partner.username} size={isMobile ? 84 : 112} />
           ) : (
-            <PulseHeart size={isMobile ? 104 : 140} active={searching || status === STATUS.CONNECTING} />
+            <PulseMark size={isMobile ? 104 : 140} active={searching || status === STATUS.CONNECTING} />
           )}
           <Typography variant="h5" component="p" sx={{ mt: 1, fontSize: { xs: "1.25rem", md: "1.5rem" } }}>
             {connected && partner ? `You're chatting with ${partner.username}` : title}
@@ -293,7 +293,7 @@ export default function Stage({
 
           {searching && (
             <>
-              <Typography sx={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: tokens.pinkText }}>
+              <Typography sx={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: tokens.primaryText }}>
                 {formatElapsed(elapsed)}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 340 }}>

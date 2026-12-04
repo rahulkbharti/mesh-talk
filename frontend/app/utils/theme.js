@@ -2,8 +2,8 @@ import { alpha, createTheme } from "@mui/material";
 
 /**
  * Design tokens. Colours were picked for WCAG AA:
- *  - white text on `pink` / `gradient` buttons ≥ 4.5:1
- *  - `pinkText` and `textMuted` on the background ≥ 7:1
+ *  - white text on `primary` / `gradient` buttons ≥ 4.5:1 (5.7:1 or better)
+ *  - `primaryText`, `textGradient` and `textMuted` on the background ≥ 7:1
  */
 export const tokens = {
   bg: "#0C0A10",
@@ -13,14 +13,17 @@ export const tokens = {
   borderStrong: "rgba(255, 255, 255, 0.16)",
   text: "#F6F3F8",
   textMuted: "#ABA4B6",
-  pink: "#E11D74",
-  pinkText: "#FF6FA3",
+  primary: "#4F46E5",
+  primaryText: "#A5B4FC",
   violet: "#7C3AED",
-  violetText: "#A78BFA",
+  violetText: "#C4B5FD",
+  accent: "#F472B6",
   green: "#2FD38A",
   red: "#FF5A5F",
-  gradient: "linear-gradient(135deg, #E11D74 0%, #7C3AED 100%)",
-  glow: "0 10px 30px rgba(225, 29, 116, 0.35)",
+  gradient: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)",
+  // For large headline text on the dark background (the button gradient is too dark there).
+  textGradient: "linear-gradient(135deg, #A5B4FC 0%, #C084FC 55%, #F472B6 100%)",
+  glow: "0 10px 30px rgba(79, 70, 229, 0.35)",
   glass: "rgba(12, 10, 16, 0.55)",
   radius: 16,
   font: '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -29,7 +32,7 @@ export const tokens = {
 const theme = createTheme({
   palette: {
     mode: "dark",
-    primary: { main: tokens.pink, light: tokens.pinkText, dark: "#B8155D", contrastText: "#fff" },
+    primary: { main: tokens.primary, light: tokens.primaryText, dark: "#B8155D", contrastText: "#fff" },
     secondary: { main: tokens.violet, light: tokens.violetText, contrastText: "#fff" },
     success: { main: tokens.green },
     error: { main: tokens.red },
@@ -55,8 +58,8 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: { backgroundColor: tokens.bg, WebkitFontSmoothing: "antialiased" },
-        "::selection": { background: alpha(tokens.pink, 0.45) },
-        "*:focus-visible": { outline: `2px solid ${tokens.pinkText}`, outlineOffset: 2 },
+        "::selection": { background: alpha(tokens.primary, 0.45) },
+        "*:focus-visible": { outline: `2px solid ${tokens.primaryText}`, outlineOffset: 2 },
         "@media (prefers-reduced-motion: reduce)": {
           "*, *::before, *::after": { animationDuration: "0.01ms !important", transitionDuration: "0.01ms !important" },
         },
@@ -80,7 +83,7 @@ const theme = createTheme({
         outlined: {
           borderColor: tokens.borderStrong,
           color: tokens.text,
-          "&:hover": { borderColor: tokens.pinkText, backgroundColor: alpha(tokens.pink, 0.08) },
+          "&:hover": { borderColor: tokens.primaryText, backgroundColor: alpha(tokens.primary, 0.08) },
         },
         text: { color: tokens.text, "&:hover": { backgroundColor: alpha("#fff", 0.06) } },
       },
@@ -92,7 +95,7 @@ const theme = createTheme({
       styleOverrides: {
         root: { fontWeight: 600, borderRadius: 999 },
         outlined: { borderColor: tokens.borderStrong },
-        colorPrimary: { background: alpha(tokens.pink, 0.18), color: tokens.pinkText },
+        colorPrimary: { background: alpha(tokens.primary, 0.18), color: tokens.primaryText },
       },
     },
     MuiDialog: {
@@ -116,7 +119,7 @@ const theme = createTheme({
           backgroundColor: tokens.surfaceRaised,
           "& .MuiOutlinedInput-notchedOutline": { borderColor: tokens.border },
           "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: tokens.borderStrong },
-          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: tokens.pinkText, borderWidth: 1 },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: tokens.primaryText, borderWidth: 1 },
           "&.MuiInputBase-multiline": { borderRadius: 16 },
         },
         input: { paddingInline: 18 },
@@ -155,7 +158,7 @@ const theme = createTheme({
         },
       },
     },
-    MuiLink: { styleOverrides: { root: { color: tokens.pinkText } } },
+    MuiLink: { styleOverrides: { root: { color: tokens.primaryText } } },
     MuiAlert: { styleOverrides: { root: { borderRadius: 14 } } },
   },
 });

@@ -27,7 +27,7 @@ export const SimplePage = ({ children }) => (
 const LegalPage = ({ title, effective, intro, sections }) => (
   <SimplePage>
     <Box sx={{ maxWidth: 720 }}>
-      <Typography variant="overline" sx={{ color: tokens.pinkText }}>
+      <Typography variant="overline" sx={{ color: tokens.primaryText }}>
         Effective {effective}
       </Typography>
       <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "2.2rem", md: "3rem" }, mt: 1 }}>
@@ -41,7 +41,7 @@ const LegalPage = ({ title, effective, intro, sections }) => (
       {sections.map(({ heading, body }, i) => (
         <Box key={heading} component="section" sx={{ mt: 5 }}>
           <Typography variant="h5" component="h2" sx={{ fontSize: "1.25rem" }}>
-            <Box component="span" sx={{ color: tokens.pinkText, mr: 1 }}>
+            <Box component="span" sx={{ color: tokens.primaryText, mr: 1 }}>
               {String(i + 1).padStart(2, "0")}
             </Box>
             {heading}

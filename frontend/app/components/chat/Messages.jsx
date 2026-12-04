@@ -131,7 +131,7 @@ function Icebreakers({ partner, onPick, overlay }) {
             border: `1px solid ${tokens.borderStrong}`,
             bgcolor: overlay ? tokens.glass : "transparent",
             backdropFilter: overlay ? "blur(10px)" : "none",
-            "&:hover": { borderColor: tokens.pinkText, bgcolor: "rgba(225,29,116,0.12)" },
+            "&:hover": { borderColor: tokens.primaryText, bgcolor: "rgba(99, 102, 241, 0.12)" },
           }}
         >
           {text}

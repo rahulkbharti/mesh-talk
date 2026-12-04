@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import FavoriteIcon from "@mui/icons-material/Favorite";
+import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
 import { Link } from "react-router-dom";
 import { tokens } from "../utils/theme";
 
@@ -13,11 +13,11 @@ export const BrandMark = ({ size = 36 }) => (
       background: tokens.gradient,
       display: "grid",
       placeItems: "center",
-      boxShadow: "0 6px 18px rgba(225, 29, 116, 0.35)",
+      boxShadow: "0 6px 18px rgba(99, 102, 241, 0.35)",
       flexShrink: 0,
     }}
   >
-    <FavoriteIcon sx={{ color: "#fff", fontSize: size * 0.55 }} />
+    <ForumRoundedIcon sx={{ color: "#fff", fontSize: size * 0.52 }} />
   </Box>
 );
 
