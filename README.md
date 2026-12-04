@@ -1,14 +1,39 @@
 # MeshTalk
 
-Random one-to-one **video or text chat** with strangers, matched by shared interests.
+[![CI](https://github.com/rahulkbharti/mesh-talk/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkbharti/mesh-talk/actions/workflows/ci.yml)
 
-![Video Chat Screenshot](./assets/screenshot.png)
+Meet new people who share your interests and make friends over one-to-one **video or text chat**.
+
+**Live demo:** https://rahulkbharti.github.io/mesh-talk/ (the free backend sleeps when idle, so the first connection can take up to a minute)
+
+![MeshTalk demo: two people who both like music get matched and chat in text mode](./assets/demo.gif)
 
 - **Interest matching with fallback.** You are paired with whoever shares the most interests. Spelling variants and common synonyms count as the same interest ("K-Pop" = "kpop", "movies" = "films"). If nobody matches within a few seconds (`INTEREST_WAIT_MS`), you are paired with anyone, so nobody waits forever. After a chat ends, the same two people are only paired again if nobody else is around (`REMATCH_COOLDOWN_MS`).
 - **Video or text mode.** Text mode needs no camera.
 - **Peer-to-peer.** Video, audio and chat messages go directly between browsers over WebRTC. The server only does matchmaking and signaling.
 - **Safety basics.** 18+ confirmation, a report button (ends the chat, blocks the pair, auto-bans after repeated reports from different people), rate limits, and per-IP connection caps.
 - **Quality of life.** Typing indicator, `Esc` for the next person, interests and mode remembered between visits, installable PWA.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant A as Browser A
+    participant S as Server (Express + Socket.IO)
+    participant B as Browser B
+    A->>S: find(interests)
+    B->>S: find(interests)
+    S->>S: matchmaker pairs A and B
+    S-->>A: matched (role: caller, ICE servers)
+    S-->>B: matched (role: callee, ICE servers)
+    A->>S: signal (SDP offer, ICE candidates)
+    S->>B: relay signal
+    B->>S: signal (SDP answer, ICE candidates)
+    S->>A: relay signal
+    A<<->>B: WebRTC peer-to-peer: video, audio, chat (data channel)
+```
+
+The server never sees the video, audio or messages. It only introduces the two browsers and relays the WebRTC handshake. When a direct connection is blocked by a strict NAT or firewall, the call goes through a TURN relay.
 
 ## Tech stack
 
