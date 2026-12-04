@@ -134,7 +134,7 @@ const HeroMockup = () => (
       >
         <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: tokens.green }} />
         <Typography sx={{ fontSize: 12, fontWeight: 700 }}>CuriousTraveler</Typography>
-        <Box sx={{ fontSize: 11, fontWeight: 700, color: tokens.pinkText, bgcolor: "rgba(225,29,116,0.18)", px: 1, borderRadius: 999 }}>
+        <Box sx={{ fontSize: 11, fontWeight: 700, color: tokens.primaryText, bgcolor: "rgba(99, 102, 241, 0.18)", px: 1, borderRadius: 999 }}>
           anime
         </Box>
       </Box>

@@ -31,9 +31,9 @@ import {
 } from "../modules/intrest/intrestSlice";
 import theme, { tokens } from "../utils/theme";
 
-function Title({ icon: Icon, tone = "pink", children, subtitle }) {
-  const color = tone === "red" ? tokens.red : tokens.pinkText;
-  const bg = tone === "red" ? "rgba(255,90,95,0.14)" : "rgba(225,29,116,0.14)";
+function Title({ icon: Icon, tone = "primary", children, subtitle }) {
+  const color = tone === "red" ? tokens.red : tokens.primaryText;
+  const bg = tone === "red" ? "rgba(255,90,95,0.14)" : "rgba(99, 102, 241, 0.14)";
   return (
     <DialogTitle component="div" sx={{ display: "flex", gap: 2, alignItems: "flex-start", pt: 3 }}>
       <Box sx={{ width: 44, height: 44, borderRadius: "14px", display: "grid", placeItems: "center", bgcolor: bg, color, flexShrink: 0 }}>

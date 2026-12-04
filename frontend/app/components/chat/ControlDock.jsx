@@ -77,7 +77,7 @@ export default function ControlDock({
         variant="outlined"
         size="large"
         onClick={onStop}
-        startIcon={<StopRoundedIcon sx={{ color: tokens.pinkText }} />}
+        startIcon={<StopRoundedIcon sx={{ color: tokens.primaryText }} />}
         sx={{ minWidth: 132 }}
       >
         Stop

@@ -23,7 +23,6 @@ import { useDispatch } from "react-redux";
 
 import Brand from "../components/Brand";
 import OnlinePill from "../components/OnlinePill";
-import FloatingHearts from "../components/FloatingHearts";
 import PwaInstallPrompt from "../components/PwaInstallPrompt";
 import HeroMockup from "../components/landing/HeroMockup";
 import useOnlineCount from "../hooks/useOnlineCount";
@@ -31,7 +30,7 @@ import { setChatType } from "../modules/intrest/intrestSlice";
 import { tokens } from "../utils/theme";
 
 const gradientText = {
-  background: tokens.gradient,
+  background: tokens.textGradient,
   WebkitBackgroundClip: "text",
   backgroundClip: "text",
   color: "transparent",
@@ -46,7 +45,7 @@ const STEPS = [
 const FEATURES = [
   {
     icon: InterestsOutlinedIcon,
-    title: "Matched by what you love",
+    title: "Matched by shared interests",
     body: "Shared interests come first, so conversations start easier. You'll see what you have in common the moment you connect.",
     visual: ["music", "anime", "gaming", "travel", "coding"],
   },
@@ -148,7 +147,7 @@ function Header({ online }) {
 function SectionTitle({ eyebrow, title, subtitle }) {
   return (
     <Box sx={{ textAlign: "center", maxWidth: 640, mx: "auto", mb: { xs: 5, md: 7 } }}>
-      <Typography variant="overline" sx={{ color: tokens.pinkText }}>
+      <Typography variant="overline" sx={{ color: tokens.primaryText }}>
         {eyebrow}
       </Typography>
       <Typography variant="h3" component="h2" sx={{ fontSize: { xs: "1.9rem", md: "2.6rem" }, mt: 1 }}>
@@ -185,10 +184,9 @@ const LandingPage = () => {
             position: "absolute",
             inset: 0,
             background:
-              "radial-gradient(60% 50% at 75% 30%, rgba(124,58,237,0.18) 0%, transparent 70%), radial-gradient(50% 40% at 15% 20%, rgba(225,29,116,0.16) 0%, transparent 70%)",
+              "radial-gradient(60% 50% at 75% 30%, rgba(124,58,237,0.18) 0%, transparent 70%), radial-gradient(50% 40% at 15% 20%, rgba(99, 102, 241, 0.16) 0%, transparent 70%)",
           }}
         />
-        <FloatingHearts count={10} />
         <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1, pt: { xs: 5, md: 10 }, pb: { xs: 8, md: 14 } }}>
           <Grid container spacing={{ xs: 6, md: 8 }} alignItems="center">
             <Grid item xs={12} md={6} sx={{ textAlign: { xs: "center", md: "left" } }}>
@@ -220,8 +218,8 @@ const LandingPage = () => {
                 color="text.secondary"
                 sx={{ mt: 3, fontSize: { xs: "1.05rem", md: "1.2rem" }, lineHeight: 1.65, maxWidth: 520, mx: { xs: "auto", md: 0 } }}
               >
-                Random video or text chat with people who share your interests. No accounts, no swiping,
-                nothing recorded.
+                Meet new people who share your interests and make friends over video or text chat. No
+                accounts, nothing recorded.
               </Typography>
 
               <Stack
@@ -250,7 +248,7 @@ const LandingPage = () => {
                   [FlagOutlinedIcon, "Report & block"],
                 ].map(([Icon, label]) => (
                   <Box key={label} sx={{ display: "flex", alignItems: "center", gap: 0.75, fontSize: 14, fontWeight: 600 }}>
-                    <Icon sx={{ fontSize: 18, color: tokens.pinkText }} />
+                    <Icon sx={{ fontSize: 18, color: tokens.primaryText }} />
                     {label}
                   </Box>
                 ))}
@@ -336,8 +334,8 @@ const LandingPage = () => {
                         borderRadius: "14px",
                         display: "grid",
                         placeItems: "center",
-                        bgcolor: "rgba(225,29,116,0.14)",
-                        color: tokens.pinkText,
+                        bgcolor: "rgba(99, 102, 241, 0.14)",
+                        color: tokens.primaryText,
                         mb: 2.5,
                       }}
                     >
@@ -410,7 +408,7 @@ const LandingPage = () => {
               px: { xs: 3, md: 8 },
               py: { xs: 6, md: 8 },
               textAlign: "center",
-              background: "linear-gradient(135deg, rgba(225,29,116,0.22) 0%, rgba(124,58,237,0.22) 100%)",
+              background: "linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(124,58,237,0.22) 100%)",
               border: `1px solid ${tokens.borderStrong}`,
             }}
           >

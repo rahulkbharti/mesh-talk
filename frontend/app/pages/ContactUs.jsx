@@ -6,7 +6,7 @@ import { tokens } from "../utils/theme";
 const ContactUs = () => (
   <SimplePage>
     <Box sx={{ maxWidth: 640 }}>
-      <Typography variant="overline" sx={{ color: tokens.pinkText }}>
+      <Typography variant="overline" sx={{ color: tokens.primaryText }}>
         Contact
       </Typography>
       <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "2.2rem", md: "3rem" }, mt: 1 }}>

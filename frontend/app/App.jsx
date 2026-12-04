@@ -2,13 +2,13 @@ import { Provider } from "react-redux";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import AppRouter from "./Router";
 import store from "./store/store";
-import darkPinkLoveTheme from "./utils/theme";
+import theme from "./utils/theme";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 import ErrorBoundary from "./components/ErrorBoundary";
 
 const App = () => (
   <Provider store={store}>
-    <ThemeProvider theme={darkPinkLoveTheme}>
+    <ThemeProvider theme={theme}>
       <CssBaseline />
       <ErrorBoundary>
         <AppRouter />
